@@ -1,0 +1,159 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Analytics Control Room · Monthly reporting</title>
+<style>
+:root{--navy:#152735;--ink:#172d3b;--slate:#516472;--blue:#225779;--paper:#f6f5f0;--line:#d8deda;--green:#086954;--orange:#ad481c}
+*{box-sizing:border-box}body{margin:0;background:var(--paper);color:var(--ink);font:15px/1.5 "Segoe UI",Arial,sans-serif;font-variant-numeric:tabular-nums}
+main,.wrap{max-width:1160px;padding-inline:26px;margin:auto}
+header{background:var(--navy);color:#fff}
+.wrap,.row,.brand,.controls,.actions,.switch{display:flex;gap:12px;align-items:center;justify-content:space-between;flex-wrap:wrap}
+.wrap{padding-block:17px}.brand{font-size:18px;font-weight:650;letter-spacing:-.4px}
+.mono,.flag,header small{font:700 11px/1.6 Consolas,monospace;text-transform:uppercase;letter-spacing:1.1px;color:var(--blue)}
+header small{color:#ffc588}
+h1,h2,h3,p{margin:0}h1{font-size:clamp(29px,3.5vw,40px);letter-spacing:-1.3px;line-height:1.15;margin:5px 0 10px}
+h2{font-size:20px;letter-spacing:-.45px;line-height:1.25}h3{font-size:15px}
+.intro{margin-block:28px 18px}.intro p,.note,small{color:var(--slate)}.note,small{font-size:13px}.intro p{max-width:810px}
+button,select,input{font:inherit;color:var(--ink);border:1px solid #b9c7ce;background:white;border-radius:7px;padding:9px 12px;min-width:0}
+button,select{cursor:pointer;font-size:14px;font-weight:600}button:hover{background:#eaf0f2}
+button:focus-visible,select:focus-visible,input:focus-visible,summary:focus-visible{outline:3px solid #d97b24;outline-offset:3px}
+.primary{background:var(--navy);border-color:var(--navy);color:white}.primary:hover{background:#2e5066}
+.controls{justify-content:start;gap:10px 16px;margin-bottom:15px}.controls label{display:flex;align-items:center;gap:8px;font-weight:600;font-size:14px}
+.controls select{max-width:100%}.controls button{margin-left:auto}
+.card{background:white;border:1px solid var(--line);border-radius:14px;padding:21px;min-width:0}
+form{display:flex;gap:8px;margin:10px 0}form input{flex:1;min-width:0}
+.switch{justify-content:flex-start;gap:6px}.switch button{background:#eef3f5;font-size:13px;padding:6px 10px;border:0;color:var(--blue)}
+.switch button:hover{background:#d8e8ed}
+.layout{display:grid;grid-template-columns:minmax(0,1.55fr) minmax(308px,1fr);gap:16px;margin:16px 0;align-items:start}
+.flag{display:inline-block;color:#80510a;background:#fff1ce;padding:4px 9px;border-radius:5px;letter-spacing:.5px}
+.bad{color:#963709;background:#ffebdf}.good{background:#dff3eb;color:var(--green)}
+.lead{font:400 31px/1.15 Georgia,serif;margin:18px 0 9px;letter-spacing:-.65px}
+.rule{border-top:1px solid var(--line);margin-top:18px;padding-top:14px}
+.values{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin:19px 0}
+.values>div{padding:12px;background:#f3f6f6;border-radius:8px}.values b{display:block;font-size:21px;letter-spacing:-.5px}
+.values small{display:block;font-size:12px}.values .warning{background:#fff0e7;color:#963709}
+.item{display:grid;grid-template-columns:130px 1fr 79px;gap:8px;align-items:center;margin:13px 0;font-size:14px}
+.item b{text-align:right}.track{height:15px;background:#f2f4f3;position:relative;border-radius:4px}.track:after{content:"";position:absolute;left:50%;height:100%;border-left:1px solid #96a3a3}
+.track i{display:block;height:100%;position:absolute;background:#0e826b;border-radius:3px}.track .neg{background:#cf6734}
+.box{padding:14px 16px;border-radius:9px;background:#eff5f5;margin-top:15px;font-size:14px}
+.alert{background:#fff2e7;color:#813b15}.box p{margin-top:6px}.box button{margin-top:12px}
+aside .row{margin-bottom:13px}
+.check{padding:8px 0;border-top:1px solid #e2e7e4;font-size:14px}
+summary{cursor:pointer;font-weight:600}.check summary{list-style:none;display:flex;gap:8px;align-items:center}
+.check summary::-webkit-details-marker{display:none}
+.check summary:after{content:"+";margin-left:auto;color:var(--slate)}.check[open] summary:after{content:"−"}
+.check p{margin:6px 0 2px 27px}
+.mark{width:19px;height:19px;display:inline-grid;place-items:center;border-radius:50%;font-weight:700;font-size:12px}
+.actions{gap:8px;margin-top:12px}.actions button{flex:auto}
+#review{font-size:14px}#review p{margin-top:8px}
+pre{background:var(--navy);color:#e3f3f1;overflow:auto;border-radius:10px;padding:18px;font:13px/1.6 Consolas,monospace}
+.source{border-bottom:1px solid var(--line);padding:13px 0}.source summary{font-weight:650}.source p{margin-top:10px;max-width:900px;font-size:14px;color:var(--slate)}
+footer{padding:17px 0 32px;color:var(--slate);font-size:13px}
+[hidden]{display:none!important}
+@media(max-width:860px){.layout{grid-template-columns:1fr}.controls button{margin-left:0}.card{padding:17px}main,.wrap{padding-inline:16px}.intro{margin-top:21px}}
+@media(max-width:570px){.controls label{width:100%;justify-content:space-between}.controls select{max-width:69%}.values{gap:5px}.values>div{padding:9px 6px}.values b{font-size:16px}.values small{font-size:11px}.item{grid-template-columns:99px 1fr 62px;font-size:12px;gap:4px}.lead{font-size:26px}.brand{font-size:17px}.wrap{gap:4px}.switch button{font-size:12px}.card{padding:14px}form input{font-size:14px;padding:8px}}
+</style></head>
+<body>
+<header><div class="wrap"><div class="brand"><svg width="32" height="32" viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" fill="#ffbd7a" rx="8"/><path d="M8 22V13M15 22V7M22 22v-6" stroke="#18343e" stroke-width="4" stroke-linecap="round"/></svg>Analytics Control Room</div><small>Fictional memberships &nbsp; / &nbsp; Offline demo</small></div></header>
+<main><div class="intro"><div class="mono">Monthly reporting</div><h1>Can we trust this revenue change?</h1><p>Ask about the selected month, inspect the calculation and decide whether to release the report. Start with the faulty join to see how a convincing total can be wrong.</p></div>
+<div class="controls">
+<label for="month">Report <select id="month"><option value="2025-03">March 2025</option><option value="2025-02">February 2025</option></select></label>
+<label for="scenario">Run <select id="scenario"><option value="fanout">Faulty ticket join</option><option value="clean">Corrected report</option><option value="regression">Credit sign error</option><option value="stale">Stale billing file</option><option value="duplicate">Duplicate charge</option></select></label>
+<button id="reset">Reset demo</button></div>
+<section class="card"><label for="ask"><b>Ask about this report</b></label>
+<form id="question"><input id="ask" value="Why did revenue change?" maxlength="180" autocomplete="off"><button class="primary" type="submit">Ask</button></form>
+<div class="switch"><button id="rev">Why did revenue change?</button><button id="mem">How many members joined?</button><button id="ch">Churn rate</button><button id="unsupported">Did tickets cause churn?</button></div>
+</section>
+<div class="layout">
+<section class="card"><div class="row"><h2 id="title">Report</h2><span class="flag" id="badge"></span></div>
+<div id="content" aria-live="polite"></div>
+<div class="rule note" id="source"></div>
+</section>
+<aside class="card"><div class="row"><h2>Validation checks</h2><b id="count"></b></div>
+<div id="checks"></div>
+<div class="rule" id="review"><h3>Reviewer decision</h3><p id="decision" aria-live="polite"></p>
+<div class="actions" id="buttons"><button class="primary" id="approve">Approve report</button><button id="reject">Reject</button></div>
+<p id="last" class="note"></p></div></aside>
+</div>
+<details class="source"><summary>Inspect the SQL behind this run</summary>
+<p id="queryNote"></p><pre id="sql"></pre><h3>Independent source totals</h3><pre id="control"></pre></details>
+<details class="source"><summary>Definitions, limits and question coverage</summary>
+<p><b>Revenue</b> means monthly billed charges after credits, in US dollars. It excludes collection timing and accounting recognition. Higher and lower bills include plan changes, extras and credit changes. The movements explain the arithmetic. They do not establish causes.</p>
+<p><b>Active members</b> have a plan charge that month. A join is an account present only in the later month. A departure is present only in the earlier one. Churn equals departures divided by the earlier month’s members. Returning members can count as joins.</p>
+<p><b>Question handling.</b> The router uses a fixed list of supported phrases. Other requests go to review. Input never becomes SQL. The dashboard replays saved Python results. Approvals in this page last until reset or reload. The Python CLI stores decisions separately in SQLite.</p>
+<p id="coverage"></p>
+</details>
+<footer>Justin Gallegos &nbsp; / &nbsp; Analytics Control Room 1.0 &nbsp; / &nbsp; Synthetic data only</footer>
+</main>
+<script>
+const data=__LAB__;
+const $=id=>document.getElementById(id),put=(id,v)=>$(id).textContent=v;
+const usd=v=>(v/100).toLocaleString('en-US',{style:'currency',currency:'USD',maximumFractionDigits:0,minimumFractionDigits:0});
+const sign=v=>(v>0?'+':'')+usd(v);
+const names={'2025-01':'January','2025-02':'February','2025-03':'March'};
+const stats=rows=>'<div class="values">'+rows.map(([v,t,w])=>'<div class="'+(w?'warning':'')+'"><b>'+v+'</b><small>'+t+'</small></div>').join('')+'</div>';
+const heading=text=>'<div class="lead">'+text+'</div>';
+const box=(title,desc)=>'<div class="box"><b>'+title+'</b><p>'+desc+'</p></div>';
+let metric='revenue',decisions={};
+function route(text){
+ const key=text.toLowerCase().replace(/[^a-z0-9]+/g,' ').trim();
+ return Object.keys(data.rules).find(k=>data.rules[k].includes(key))||'review';
+}
+function active(){return data.runs[$('month').value][$('scenario').value]}
+function blocked(r){
+ let html=heading('Report withheld')+'<p>These figures are for diagnosis only. No business answer was released.</p>';
+ if(r.audit){
+  const a=r.audit,e=a.example;
+  html+=stats([[usd(a.proposed),'Faulty query',1],[usd(a.control),'Source total'],[sign(a.proposed-a.control),'Overstatement',1]]);
+  const explanation=r.scenario==='fanout'?'The query repeated each charge for every ticket. Group charges and tickets separately by account and month before joining them.':'The query treated each credit as a positive charge. Preserve the original signs when summing the ledger.';
+  html+='<div class="box alert"><b>'+a.errors+' account mismatches · Example '+e.account+'</b><p>'+e.lines.map(([k,c])=>k+' '+usd(c)).join(' · ')+' · '+e.expected[1]+' support ticket(s)</p><p>Expected <b>'+usd(e.expected[0])+'</b>. The query returned <b>'+usd(e.actual[0])+'</b>.</p><p>'+explanation+'</p></div>';
+ }else{
+  html+=box('Stopped before SQL',r.scenario==='stale'?'The current billing month is absent. Request a fresh file and confirm the reporting date.':'A charge key appeared twice. Check the original extract before deciding which record belongs.');
+ }
+ return html+'<div class="box"><b>Compare the repair</b><p>Replay the same period with validated data and corrected SQL.</p><button id="fix" class="primary">View corrected report →</button></div>';
+}
+function report(r){
+ const s=r.summary,prev=names[r.prior],now=names[r.month];
+ if(metric==='review')return heading('Reviewer needed')+'<p>This wording or analysis falls outside the supported questions. Try one of the first three examples above.</p>'+box('Why stop here?','Billing and ticket records alone cannot show that a ticket caused someone to leave. No new query was generated.');
+ if(metric==='members')return heading(s.closing_count+' active members')+stats([[s.opening_count,prev],[s.joined,'Joined'],[s.lost,'Departed']])+box('Membership reconciliation',s.opening_count+' + '+s.joined+' − '+s.lost+' = '+s.closing_count+' members in '+now+'. One plan charge identifies each active member.');
+ if(metric==='churn')return heading(s.churn.toFixed(2)+'% monthly churn')+stats([[s.opening_count,'Opening members'],[s.lost,'Departed'],[s.joined,'Joined']])+box('How it was calculated',s.lost+' members billed in '+prev+' were absent in '+now+'. Divide by the '+s.opening_count+' opening members. New members do not enter the denominator.');
+ const diff=s.closing-s.opening,p=s.parts,rows=[['New members',p.joined],['Higher bills',p.upgrades],['Lower bills',p.downgrades],['Departures',p.departed]];
+ const scale=Math.max(...rows.map(row=>Math.abs(row[1])),1);
+ return heading(sign(diff)+' in monthly billings')+'<p>'+now+' billings '+(diff>=0?'rose':'fell')+' '+Math.abs(100*diff/s.opening).toFixed(1)+'% from '+prev+'. '+s.joined+' new members added '+usd(p.joined)+'.</p>'+
+ stats([[usd(s.opening),prev],[sign(diff),'Net change'],[usd(s.closing),now]])+
+ rows.map(([label,v])=>'<div class="item"><span>'+label+'</span><div class="track"><i class="'+(v<0?'neg':'')+'" style="width:'+48*Math.abs(v)/scale+'%;'+(v<0?'right':'left')+':50%"></i></div><b>'+sign(v)+'</b></div>').join('')+
+ box('What changed?', 'New members and departures contributed '+sign(p.joined+p.departed)+' net. Changes to continuing members’ bills contributed '+sign(p.upgrades+p.downgrades)+'. These amounts describe movements, not their causes.');
+}
+function render(){
+ const r=active(),status=decisions[r.month],fail=r.status==='blocked',pending=!fail&&!status&&metric!=='review';
+ const badge=fail?'Blocked':metric==='review'?'Review question':status||'Draft';
+ put('title',names[r.prior]+' → '+names[r.month]+' 2025');put('badge',badge);
+ $('badge').className='flag '+(fail||badge==='Rejected'?'bad':badge==='Approved'?'good':'');
+ $('content').innerHTML=fail?blocked(r):report(r);
+ if(fail)$('fix').onclick=()=>{$('scenario').value='clean';render()};
+ put('source','Sources · lines.csv and tickets.csv · '+r.prior+' to '+r.month+'. '+(fail?'Checks failed.':'Billed amounts include signed credits. No causal inference.'));
+ put('count',r.checks.filter(c=>c.ok).length+' / '+r.checks.length+' passed');
+ $('checks').innerHTML=r.checks.map(c=>'<details class="check" '+(c.ok?'':'open')+'><summary><span class="mark '+(c.ok?'good':'bad')+'">'+(c.ok?'✓':'×')+'</span>'+c.name+'</summary><p class="note">'+c.detail+'</p></details>').join('');
+ $('buttons').hidden=!pending;
+ put('decision',fail?'Blocked runs cannot be approved.':metric==='review'?'Clarify the question before review.':status?status+' in this demo. Reset to start over.':'Ready for a human decision. Approval applies to all three metrics for this month.');
+ put('last',status==='Approved'?'Approved '+names[r.month]+' report preserved · '+usd(data.runs[r.month].clean.summary.closing)+' billed.':'No approved report for '+names[r.month]+'. Changes stay in this session.');
+ put('queryNote',r.sql?'Selected SQL · '+r.sql+'.sql':'Execution stopped before querying.');
+ put('sql',r.sql?data.queries[r.sql]:'No report query executed.');
+ put('control',data.queries.check);
+}
+function ask(){metric=route($('ask').value);render()}
+$('question').onsubmit=e=>{e.preventDefault();ask()};
+for(const id of ['rev','mem','ch','unsupported'])$(id).onclick=()=>{$('ask').value=$(id).textContent;ask()};
+for(const id of ['approve','reject'])$(id).onclick=()=>{
+ const r=active();
+ if(r.status==='pending'&&!decisions[r.month]&&metric!=='review'){
+  decisions[r.month]=id==='approve'?'Approved':'Rejected';render()
+ }
+};
+$('month').onchange=$('scenario').onchange=render;
+$('reset').onclick=()=>{decisions={};$('month').value='2025-03';$('scenario').value='fanout';$('rev').onclick()};
+const counts=k=>data.scores[k].correct+'/'+data.scores[k].total;
+put('coverage','Scripted checks across two periods · '+counts('answer')+' supported answers matched expected values, '+counts('clarify')+' unsupported requests routed to review, '+counts('block')+' faulty-run requests withheld. These are repeated checks on 28 written prompts. They do not measure open-ended language accuracy.');
+render();
+</script></body></html>

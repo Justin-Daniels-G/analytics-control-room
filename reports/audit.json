@@ -1,0 +1,525 @@
+{
+  "queries": {
+    "check": "-- Independent monthly controls. The join under review never appears here.\nSELECT month, COUNT(DISTINCT account) AS members, SUM(cents) AS billed,\n       (SELECT COUNT(*) FROM tickets t WHERE t.month = l.month) AS tickets\nFROM lines l WHERE month IN (:prior, :current)\nGROUP BY month ORDER BY month\n",
+    "fanout": "-- Intentionally faulty candidate for the incident exercise.\nSELECT month, account, SUM(cents) AS billed, COUNT(ticket_id) AS tickets\nFROM lines LEFT JOIN tickets USING (month, account)\nWHERE month IN (:prior, :current)\nGROUP BY month, account\nORDER BY month, account\n",
+    "regression": "-- Intentionally faulty change. A credit is incorrectly added to the invoice.\nWITH charges AS (\n    SELECT month, account, SUM(ABS(cents)) AS billed\n    FROM lines WHERE month IN (:prior, :current)\n    GROUP BY month, account\n), support AS (\n    SELECT month, account, COUNT(*) AS tickets\n    FROM tickets WHERE month IN (:prior, :current)\n    GROUP BY month, account\n)\nSELECT month, account, billed, COALESCE(tickets, 0) AS tickets\nFROM charges LEFT JOIN support USING (month, account)\nORDER BY month, account\n",
+    "report": "-- Aggregate BOTH sources to a common monthly grain before joining.\nWITH charges AS (\n    SELECT month, account, SUM(cents) AS billed\n    FROM lines WHERE month IN (:prior, :current)\n    GROUP BY month, account\n), support AS (\n    SELECT month, account, COUNT(*) AS tickets\n    FROM tickets WHERE month IN (:prior, :current)\n    GROUP BY month, account\n)\nSELECT month, account, billed, COALESCE(tickets, 0) AS tickets\nFROM charges LEFT JOIN support USING (month, account)\nORDER BY month, account\n"
+  },
+  "rules": {
+    "churn": [
+      "churn",
+      "churn rate",
+      "what was churn",
+      "how many accounts churned",
+      "what is the churn rate",
+      "what was the churn rate",
+      "show churn",
+      "member churn"
+    ],
+    "members": [
+      "active members",
+      "members",
+      "how many members do we have",
+      "active accounts",
+      "how many active accounts",
+      "how many active members",
+      "how many accounts were billed",
+      "show active members",
+      "how many members joined",
+      "how many members left",
+      "how many members did we lose"
+    ],
+    "revenue": [
+      "why did revenue change",
+      "why did monthly revenue change",
+      "why did revenue go up",
+      "what changed revenue",
+      "revenue",
+      "monthly revenue",
+      "net billings",
+      "revenue change",
+      "show revenue",
+      "how much revenue did we bill",
+      "show net billings",
+      "what was revenue"
+    ]
+  },
+  "runs": {
+    "2025-02": {
+      "clean": {
+        "audit": {
+          "control": 1034300,
+          "errors": 0,
+          "proposed": 1034300
+        },
+        "checks": [
+          {
+            "detail": "Expected 2025-01 and 2025-02. Latest charge month is 2025-02.",
+            "name": "Reporting period",
+            "ok": true
+          },
+          {
+            "detail": "0 repeated charge keys. Check charge types, signs, plan links and ticket IDs.",
+            "name": "Keys and signs",
+            "ok": true
+          },
+          {
+            "detail": "Compared 2025-01 source balances and ticket counts with saved account history.",
+            "name": "Frozen input",
+            "ok": true
+          },
+          {
+            "detail": "Checked line counts, billed accounts, signed cents and ticket counts against the frozen manifest.",
+            "name": "Source totals",
+            "ok": true
+          },
+          {
+            "detail": "2025-01 · 0 account mismatches across 240 expected accounts.",
+            "name": "Prior month replay",
+            "ok": true
+          },
+          {
+            "detail": "2025-02 · 0 account mismatches across 256 expected accounts.",
+            "name": "Current month tie-out",
+            "ok": true
+          },
+          {
+            "detail": "Opening billings plus all four movements equal closing billings to the cent.",
+            "name": "Revenue bridge",
+            "ok": true
+          }
+        ],
+        "month": "2025-02",
+        "prior": "2025-01",
+        "scenario": "clean",
+        "sql": "report",
+        "status": "pending",
+        "summary": {
+          "churn": 5.0,
+          "closing": 1034300,
+          "closing_count": 256,
+          "joined": 28,
+          "lost": 12,
+          "opening": 960500,
+          "opening_count": 240,
+          "parts": {
+            "departed": -71000,
+            "downgrades": -26000,
+            "joined": 110800,
+            "upgrades": 60000
+          }
+        }
+      },
+      "duplicate": {
+        "checks": [
+          {
+            "detail": "Expected 2025-01 and 2025-02. Latest charge month is 2025-02.",
+            "name": "Reporting period",
+            "ok": true
+          },
+          {
+            "detail": "1 repeated charge keys. Check charge types, signs, plan links and ticket IDs.",
+            "name": "Keys and signs",
+            "ok": false
+          }
+        ],
+        "month": "2025-02",
+        "prior": "2025-01",
+        "scenario": "duplicate",
+        "status": "blocked",
+        "summary": null
+      },
+      "fanout": {
+        "audit": {
+          "control": 1034300,
+          "errors": 95,
+          "example": {
+            "account": "M0048",
+            "actual": [
+              10200,
+              6
+            ],
+            "expected": [
+              3400,
+              3
+            ],
+            "lines": [
+              [
+                "plan",
+                2800
+              ],
+              [
+                "extra",
+                600
+              ]
+            ]
+          },
+          "proposed": 1380300
+        },
+        "checks": [
+          {
+            "detail": "Expected 2025-01 and 2025-02. Latest charge month is 2025-02.",
+            "name": "Reporting period",
+            "ok": true
+          },
+          {
+            "detail": "0 repeated charge keys. Check charge types, signs, plan links and ticket IDs.",
+            "name": "Keys and signs",
+            "ok": true
+          },
+          {
+            "detail": "Compared 2025-01 source balances and ticket counts with saved account history.",
+            "name": "Frozen input",
+            "ok": true
+          },
+          {
+            "detail": "Checked line counts, billed accounts, signed cents and ticket counts against the frozen manifest.",
+            "name": "Source totals",
+            "ok": true
+          },
+          {
+            "detail": "2025-01 · 102 account mismatches across 240 expected accounts.",
+            "name": "Prior month replay",
+            "ok": false
+          },
+          {
+            "detail": "2025-02 · 95 account mismatches across 256 expected accounts.",
+            "name": "Current month tie-out",
+            "ok": false
+          }
+        ],
+        "month": "2025-02",
+        "prior": "2025-01",
+        "scenario": "fanout",
+        "sql": "fanout",
+        "status": "blocked",
+        "summary": null
+      },
+      "regression": {
+        "audit": {
+          "control": 1034300,
+          "errors": 53,
+          "example": {
+            "account": "M0016",
+            "actual": [
+              2300,
+              0
+            ],
+            "expected": [
+              1300,
+              0
+            ],
+            "lines": [
+              [
+                "plan",
+                1800
+              ],
+              [
+                "credit",
+                -500
+              ]
+            ]
+          },
+          "proposed": 1087300
+        },
+        "checks": [
+          {
+            "detail": "Expected 2025-01 and 2025-02. Latest charge month is 2025-02.",
+            "name": "Reporting period",
+            "ok": true
+          },
+          {
+            "detail": "0 repeated charge keys. Check charge types, signs, plan links and ticket IDs.",
+            "name": "Keys and signs",
+            "ok": true
+          },
+          {
+            "detail": "Compared 2025-01 source balances and ticket counts with saved account history.",
+            "name": "Frozen input",
+            "ok": true
+          },
+          {
+            "detail": "Checked line counts, billed accounts, signed cents and ticket counts against the frozen manifest.",
+            "name": "Source totals",
+            "ok": true
+          },
+          {
+            "detail": "2025-01 · 69 account mismatches across 240 expected accounts.",
+            "name": "Prior month replay",
+            "ok": false
+          },
+          {
+            "detail": "2025-02 · 53 account mismatches across 256 expected accounts.",
+            "name": "Current month tie-out",
+            "ok": false
+          }
+        ],
+        "month": "2025-02",
+        "prior": "2025-01",
+        "scenario": "regression",
+        "sql": "regression",
+        "status": "blocked",
+        "summary": null
+      },
+      "stale": {
+        "checks": [
+          {
+            "detail": "Expected 2025-01 and 2025-02. Latest charge month is 2025-01.",
+            "name": "Reporting period",
+            "ok": false
+          }
+        ],
+        "month": "2025-02",
+        "prior": "2025-01",
+        "scenario": "stale",
+        "status": "blocked",
+        "summary": null
+      }
+    },
+    "2025-03": {
+      "clean": {
+        "audit": {
+          "control": 1138000,
+          "errors": 0,
+          "proposed": 1138000
+        },
+        "checks": [
+          {
+            "detail": "Expected 2025-02 and 2025-03. Latest charge month is 2025-03.",
+            "name": "Reporting period",
+            "ok": true
+          },
+          {
+            "detail": "0 repeated charge keys. Check charge types, signs, plan links and ticket IDs.",
+            "name": "Keys and signs",
+            "ok": true
+          },
+          {
+            "detail": "Compared 2025-02 source balances and ticket counts with saved account history.",
+            "name": "Frozen input",
+            "ok": true
+          },
+          {
+            "detail": "Checked line counts, billed accounts, signed cents and ticket counts against the frozen manifest.",
+            "name": "Source totals",
+            "ok": true
+          },
+          {
+            "detail": "2025-02 · 0 account mismatches across 256 expected accounts.",
+            "name": "Prior month replay",
+            "ok": true
+          },
+          {
+            "detail": "2025-03 · 0 account mismatches across 273 expected accounts.",
+            "name": "Current month tie-out",
+            "ok": true
+          },
+          {
+            "detail": "Opening billings plus all four movements equal closing billings to the cent.",
+            "name": "Revenue bridge",
+            "ok": true
+          }
+        ],
+        "month": "2025-03",
+        "prior": "2025-02",
+        "scenario": "clean",
+        "sql": "report",
+        "status": "pending",
+        "summary": {
+          "churn": 7.8125,
+          "closing": 1138000,
+          "closing_count": 273,
+          "joined": 37,
+          "lost": 20,
+          "opening": 1034300,
+          "opening_count": 256,
+          "parts": {
+            "departed": -73100,
+            "downgrades": -23000,
+            "joined": 141800,
+            "upgrades": 58000
+          }
+        }
+      },
+      "duplicate": {
+        "checks": [
+          {
+            "detail": "Expected 2025-02 and 2025-03. Latest charge month is 2025-03.",
+            "name": "Reporting period",
+            "ok": true
+          },
+          {
+            "detail": "1 repeated charge keys. Check charge types, signs, plan links and ticket IDs.",
+            "name": "Keys and signs",
+            "ok": false
+          }
+        ],
+        "month": "2025-03",
+        "prior": "2025-02",
+        "scenario": "duplicate",
+        "status": "blocked",
+        "summary": null
+      },
+      "fanout": {
+        "audit": {
+          "control": 1138000,
+          "errors": 89,
+          "example": {
+            "account": "M0045",
+            "actual": [
+              7200,
+              6
+            ],
+            "expected": [
+              2400,
+              3
+            ],
+            "lines": [
+              [
+                "plan",
+                1800
+              ],
+              [
+                "extra",
+                600
+              ]
+            ]
+          },
+          "proposed": 1454800
+        },
+        "checks": [
+          {
+            "detail": "Expected 2025-02 and 2025-03. Latest charge month is 2025-03.",
+            "name": "Reporting period",
+            "ok": true
+          },
+          {
+            "detail": "0 repeated charge keys. Check charge types, signs, plan links and ticket IDs.",
+            "name": "Keys and signs",
+            "ok": true
+          },
+          {
+            "detail": "Compared 2025-02 source balances and ticket counts with saved account history.",
+            "name": "Frozen input",
+            "ok": true
+          },
+          {
+            "detail": "Checked line counts, billed accounts, signed cents and ticket counts against the frozen manifest.",
+            "name": "Source totals",
+            "ok": true
+          },
+          {
+            "detail": "2025-02 · 95 account mismatches across 256 expected accounts.",
+            "name": "Prior month replay",
+            "ok": false
+          },
+          {
+            "detail": "2025-03 · 89 account mismatches across 273 expected accounts.",
+            "name": "Current month tie-out",
+            "ok": false
+          }
+        ],
+        "month": "2025-03",
+        "prior": "2025-02",
+        "scenario": "fanout",
+        "sql": "fanout",
+        "status": "blocked",
+        "summary": null
+      },
+      "regression": {
+        "audit": {
+          "control": 1138000,
+          "errors": 54,
+          "example": {
+            "account": "M0037",
+            "actual": [
+              7300,
+              1
+            ],
+            "expected": [
+              6300,
+              1
+            ],
+            "lines": [
+              [
+                "plan",
+                6800
+              ],
+              [
+                "credit",
+                -500
+              ]
+            ]
+          },
+          "proposed": 1192000
+        },
+        "checks": [
+          {
+            "detail": "Expected 2025-02 and 2025-03. Latest charge month is 2025-03.",
+            "name": "Reporting period",
+            "ok": true
+          },
+          {
+            "detail": "0 repeated charge keys. Check charge types, signs, plan links and ticket IDs.",
+            "name": "Keys and signs",
+            "ok": true
+          },
+          {
+            "detail": "Compared 2025-02 source balances and ticket counts with saved account history.",
+            "name": "Frozen input",
+            "ok": true
+          },
+          {
+            "detail": "Checked line counts, billed accounts, signed cents and ticket counts against the frozen manifest.",
+            "name": "Source totals",
+            "ok": true
+          },
+          {
+            "detail": "2025-02 · 53 account mismatches across 256 expected accounts.",
+            "name": "Prior month replay",
+            "ok": false
+          },
+          {
+            "detail": "2025-03 · 54 account mismatches across 273 expected accounts.",
+            "name": "Current month tie-out",
+            "ok": false
+          }
+        ],
+        "month": "2025-03",
+        "prior": "2025-02",
+        "scenario": "regression",
+        "sql": "regression",
+        "status": "blocked",
+        "summary": null
+      },
+      "stale": {
+        "checks": [
+          {
+            "detail": "Expected 2025-02 and 2025-03. Latest charge month is 2025-02.",
+            "name": "Reporting period",
+            "ok": false
+          }
+        ],
+        "month": "2025-03",
+        "prior": "2025-02",
+        "scenario": "stale",
+        "status": "blocked",
+        "summary": null
+      }
+    }
+  },
+  "scores": {
+    "answer": {
+      "correct": 30,
+      "total": 30
+    },
+    "block": {
+      "correct": 224,
+      "total": 224
+    },
+    "clarify": {
+      "correct": 26,
+      "total": 26
+    }
+  }
+}

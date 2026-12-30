@@ -1,0 +1,22 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="960" height="310" viewBox="0 0 960 310" role="img">
+<title>How three tickets turn a $24 bill into $72</title>
+<rect width="960" height="310" rx="14" fill="#112d37"/>
+<g font-family="Arial,Helvetica,sans-serif" fill="#f2faf8">
+<text x="28" y="40" font-size="26" font-weight="700" text-anchor="start" fill="#f2faf8">How three tickets turn a $24 bill into $72</text>
+<text x="28" y="70" font-size="18" font-weight="400" text-anchor="start" fill="#bed2d9">March 2025  /  Fictional membership ledger  /  Each of two charges repeats three times</text>
+<path d="M28 91H932 M480 110V285" stroke="#44616a"/>
+<text x="28" y="130" font-size="20" font-weight="700" text-anchor="start" fill="#f2faf8">Account M0045</text>
+<text x="28" y="183" font-size="18" font-weight="400" text-anchor="start" fill="#f2faf8">Faulty join</text>
+<rect x="156" y="169" width="183.00" height="15" rx="3" fill="#ffb58b"/>
+<text x="450" y="183" font-size="20" font-weight="700" text-anchor="end" fill="#ffb58b">$72</text>
+<text x="28" y="241" font-size="18" font-weight="400" text-anchor="start" fill="#f2faf8">Reconciled</text>
+<rect x="156" y="227" width="61.00" height="15" rx="3" fill="#7ce5bf"/>
+<text x="450" y="241" font-size="20" font-weight="700" text-anchor="end" fill="#7ce5bf">$24</text>
+<text x="505" y="130" font-size="20" font-weight="700" text-anchor="start" fill="#f2faf8">All billed accounts</text>
+<text x="505" y="183" font-size="18" font-weight="400" text-anchor="start" fill="#f2faf8">Faulty join</text>
+<rect x="633" y="169" width="183.00" height="15" rx="3" fill="#ffb58b"/>
+<text x="927" y="183" font-size="20" font-weight="700" text-anchor="end" fill="#ffb58b">$14,548</text>
+<text x="505" y="241" font-size="18" font-weight="400" text-anchor="start" fill="#f2faf8">Reconciled</text>
+<rect x="633" y="227" width="143.15" height="15" rx="3" fill="#7ce5bf"/>
+<text x="927" y="241" font-size="20" font-weight="700" text-anchor="end" fill="#7ce5bf">$11,380</text>
+</g></svg>

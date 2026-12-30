@@ -1,0 +1,29 @@
+question,expected
+Why did revenue change?,revenue
+WHY did monthly revenue change?!,revenue
+show net billings,revenue
+What was revenue?,revenue
+How much revenue did we bill?,revenue
+Active members,members
+How many members joined?,members
+How many active accounts?,members
+How many members did we lose?,members
+how many accounts were billed,members
+Churn rate,churn
+What was churn?,churn
+SHOW CHURN,churn
+How many accounts churned?,churn
+What was the churn rate?,churn
+What changed?,review
+How did we do?,review
+Did tickets cause churn?,review
+Show net profit,review
+What is next quarter's revenue?,review
+Revenue and churn,review
+Revenue by neighborhood,review
+What caused members to leave?,review
+Delete the accounts,review
+How did revenue compare with last year?,review
+What was customer lifetime value?,review
+Show revenue per account,review
+Why did income rise?,review

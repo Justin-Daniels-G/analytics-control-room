@@ -1,0 +1,12 @@
+{
+ "2025-02": {
+  "revenue":{"opening":960500,"closing":1034300,"parts":{"joined":110800,"departed":-71000,"upgrades":60000,"downgrades":-26000}},
+  "members":{"opening_count":240,"closing_count":256,"joined":28,"lost":12},
+  "churn":{"lost":12,"opening_count":240,"churn":5.0}
+ },
+ "2025-03": {
+  "revenue":{"opening":1034300,"closing":1138000,"parts":{"joined":141800,"departed":-73100,"upgrades":58000,"downgrades":-23000}},
+  "members":{"opening_count":256,"closing_count":273,"joined":37,"lost":20},
+  "churn":{"lost":20,"opening_count":256,"churn":7.8125}
+ }
+}
