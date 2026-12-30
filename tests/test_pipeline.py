@@ -82,6 +82,19 @@ class Checks(unittest.TestCase):
         self.assertEqual(report["status"],"blocked")
         self.assertEqual(report["checks"][-1]["name"],"Frozen input")
 
+    def test_bad_ticket_rows_block_before_sql(self):
+        path = self.folder / "tickets.csv"
+        rows = read_csv(path)
+        for broken in ([], rows[1][:2], rows[1] + ["extra"], rows[1][:2] + ["  "]):
+            with self.subTest(row=broken):
+                with path.open("w", newline="") as f:
+                    csv.writer(f).writerows([rows[0], broken, *rows[2:]])
+                report = run("2025-02", folder=self.folder)
+                self.assertEqual(report["status"], "blocked")
+                self.assertEqual(report["checks"][-1]["name"], "Source contract")
+                self.assertNotIn("sql", report)
+                self.assertIsNone(report["summary"])
+
     def test_malformed_header(self):
         path = self.folder / "lines.csv"
         path.write_text(path.read_text().replace("cents","dollars"))

@@ -30,6 +30,8 @@ def load(folder=DATA):
     tickets = read_csv(folder / "tickets.csv")
     if lines[0] != ["month", "account", "kind", "cents"] or tickets[0] != ["month", "account", "ticket_id"]:
         raise ValueError("Source schema changed")
+    if any(len(row) != 3 or any(not field.strip() for field in row) for row in tickets[1:]):
+        raise ValueError("Expected month, account and ticket ID on every ticket row")
     return [(m, a, k, int(v)) for m, a, k, v in lines[1:]], [tuple(r) for r in tickets[1:]]
 
 
