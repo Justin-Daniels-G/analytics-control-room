@@ -16,7 +16,10 @@ def connect(path):
 
 
 def stage(path, result):
-    ready = result["status"] == "pending" and result["summary"] and all(c["ok"] for c in result["checks"])
+    checks = result.get("checks")
+    ready = (result["status"] == "pending" and result["summary"]
+             and isinstance(checks, list) and checks
+             and all(isinstance(c, dict) and c.get("ok") is True for c in checks))
     status = "pending" if ready else "blocked"
     with closing(connect(path)) as db, db:
         return db.execute("INSERT INTO runs(month,scenario,status,payload) VALUES(?,?,?,?)",
@@ -24,7 +27,7 @@ def stage(path, result):
 
 
 def decide(path, run_id, choice, reviewer):
-    if choice not in ("approved", "rejected") or not reviewer.strip():
+    if choice not in ("approved", "rejected") or not isinstance(reviewer, str) or not reviewer.strip():
         raise ValueError("Choose approved or rejected and provide a reviewer name.")
     with closing(connect(path)) as db, db:
         op = db.execute("""UPDATE runs SET status=?,reviewer=?,decided=CURRENT_TIMESTAMP

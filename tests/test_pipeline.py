@@ -141,10 +141,27 @@ class Checks(unittest.TestCase):
         self.assertEqual(approved(self.db,"2025-03"),before)
         self.assertIsNone(approved(self.db,"2025-02"))
 
+    def test_missing_or_malformed_checks_block_approval(self):
+        report = run("2025-03")
+        for checks in (None, [], [{}], [None], [{"ok": "false"}], [{"ok": 1}]):
+            with self.subTest(checks=checks):
+                rid = stage(self.db, dict(report, checks=checks))
+                with self.assertRaisesRegex(ValueError, "pending"):
+                    decide(self.db, rid, "approved", "Reviewer")
+        self.assertIsNone(approved(self.db, "2025-03"))
+
+    def test_late_approval_does_not_replace_a_newer_run(self):
+        report = run("2025-03")
+        first, second = stage(self.db, report), stage(self.db, report)
+        decide(self.db, second, "approved", "Reviewer B")
+        decide(self.db, first, "approved", "Reviewer A")
+        self.assertEqual(approved(self.db, "2025-03")["id"], second)
+
     def test_decide_only_once(self):
         rid = stage(self.db,run("2025-02"))
-        with self.assertRaises(ValueError):
-            decide(self.db,rid,"approved","  ")
+        for name in ("  ", None, 42):
+            with self.assertRaisesRegex(ValueError, "reviewer name"):
+                decide(self.db, rid, "approved", name)
         decide(self.db,rid,"rejected","reviewer")
         with self.assertRaises(ValueError):
             decide(self.db,rid,"approved","reviewer")
