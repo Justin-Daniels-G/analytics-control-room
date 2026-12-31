@@ -1,14 +1,14 @@
 # Analytics Control Room
 
-[Download interactive HTML](https://github.com/Justin-Daniels-G/analytics-control-room/raw/refs/heads/main/index.html) · [Download source and tests](https://github.com/Justin-Daniels-G/analytics-control-room/archive/refs/heads/main.zip)
+**[Open live demo](https://justin-daniels-g.github.io/Justin-Daniels-G/controls.html)** · [Download interactive HTML](https://github.com/Justin-Daniels-G/analytics-control-room/raw/refs/heads/main/index.html) · [Download source and tests](https://github.com/Justin-Daniels-G/analytics-control-room/archive/refs/heads/main.zip)
 
-**Can you trust a revenue change when the SQL ran successfully?** This offline reporting exercise follows three months of fictional membership billing. It produces a draft from predefined questions, checks the underlying numbers, blocks faulty runs and records a human decision.
+**Can you trust a revenue change when the SQL ran successfully?** A join overstated March billings by $3,168 even though the result had one row per account. After correcting the join, I reconciled the $1,037 increase from February to March. This exercise uses three months of fictional membership billing.
 
 ![A join tripled one bill from $24 to $72 and raised the March total from $11,380 to $14,548.](results.svg)
 
 Compare the [faulty join](sql/fanout.sql) with the [corrected query](sql/report.sql). Both return one row per account and month. Only the second preserves the original totals.
 
-Open [index.html](index.html) in a browser. The offline page replays ten saved runs. The Python version executes the actual SQL and stores review decisions in a local SQLite database.
+The browser demo replays ten saved runs. The Python version executes the actual SQL and stores review decisions in a local SQLite database.
 
 ## Trace the billing error
 
