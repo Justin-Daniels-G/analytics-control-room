@@ -95,6 +95,20 @@ class Checks(unittest.TestCase):
         self.assertEqual(report["status"],"blocked")
         self.assertEqual(report["checks"][-1]["name"],"Frozen input")
 
+    def test_incomplete_charges_block_before_period_filter(self):
+        path = self.folder / "lines.csv"
+        rows = read_csv(path)
+        for index in range(4):
+            bad = rows[1].copy()
+            bad[index] = " "
+            with self.subTest(field=rows[0][index]):
+                with path.open("w", newline="") as f:
+                    csv.writer(f).writerows([*rows, bad])
+                report = run("2025-03", folder=self.folder)
+                self.assertEqual(report["checks"][-1]["name"], "Source contract")
+                self.assertEqual(report["status"], "blocked")
+                self.assertNotIn("sql", report)
+
     def test_bad_ticket_rows_block_before_sql(self):
         path = self.folder / "tickets.csv"
         rows = read_csv(path)
