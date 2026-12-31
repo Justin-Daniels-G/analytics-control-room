@@ -127,7 +127,8 @@ def run(month, mode="clean", folder=DATA):
         return output
     with closing(snapshot(lines, tickets)) as db:
         control = query(db, "check", *periods)
-        matches = all(dict(CONTROL[r["month"]], month=r["month"]) ==
+        complete = sorted(r["month"] for r in control) == sorted(periods)
+        matches = complete and all(dict(CONTROL[r["month"]], month=r["month"]) ==
                       dict(r, lines=sum(x[0] == r["month"] for x in lines)) for r in control)
         if not check("Source totals", matches, "Checked line counts, billed accounts, signed cents and ticket counts against the frozen manifest."):
             return output

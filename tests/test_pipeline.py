@@ -6,6 +6,7 @@ import shutil
 import sqlite3
 import tempfile
 import unittest
+from unittest.mock import patch
 
 from generate import generate
 from src.pipeline import (DATA, ROOT, CONTROL, PERIODS, SCENARIOS, load, run,
@@ -51,6 +52,18 @@ class Checks(unittest.TestCase):
         self.assertEqual(march["status"], "pending")
         self.assertEqual(march["summary"]["churn"], 7.8125)
         self.assertEqual(march["summary"]["closing"], 1138000)
+
+    def test_control_requires_one_row_per_month(self):
+        for indices in ([], [0], [0, 0], [0, 1, 1]):
+            def partial_control(db, name, *periods):
+                rows = query(db, name, *periods)
+                return [rows[i] for i in indices] if name == "check" else rows
+
+            with self.subTest(indices=indices), patch("src.pipeline.query", partial_control):
+                report = run("2025-03")
+                self.assertEqual(report["status"], "blocked")
+                self.assertEqual(report["checks"][-1]["name"], "Source totals")
+                self.assertIsNone(report["summary"])
 
     def test_join_multiplication(self):
         broken = run("2025-03","fanout")
