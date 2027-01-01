@@ -10,13 +10,13 @@ const cases=fs.readFileSync('data/cases.csv','utf8').trim().split(/\r?\n/).slice
 eval(html.split('<script>')[1].split('</script>')[0]+`
 assert.equal($('badge').textContent,'Blocked');
 assert($('content').innerHTML.includes('$3,168'));
-assert.equal($('account').value,'M0045');
+assert.equal($('account').value,'10045');
 assert($('trace').innerHTML.includes('$72'));
 $('prev').onclick();
-assert.equal($('account').value,'M0039');
+assert.equal($('account').value,'10039');
 $('next').onclick();
-assert.equal($('account').value,'M0045');
-$('account').value='M0037';
+assert.equal($('account').value,'10045');
+$('account').value='10037';
 $('account').onchange();
 assert($('trace').innerHTML.includes('The bill is correct'));
 $('fix').onclick();

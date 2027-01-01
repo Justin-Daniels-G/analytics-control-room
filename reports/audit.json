@@ -134,7 +134,7 @@
           "control": 1034300,
           "errors": 95,
           "example": {
-            "account": "M0048",
+            "account": "10048",
             "actual": [
               10200,
               6
@@ -200,7 +200,7 @@
           "control": 1034300,
           "errors": 53,
           "example": {
-            "account": "M0016",
+            "account": "10016",
             "actual": [
               2300,
               0
@@ -365,7 +365,7 @@
           "control": 1138000,
           "errors": 89,
           "example": {
-            "account": "M0045",
+            "account": "10045",
             "actual": [
               7200,
               6
@@ -431,7 +431,7 @@
           "control": 1138000,
           "errors": 54,
           "example": {
-            "account": "M0037",
+            "account": "10037",
             "actual": [
               7300,
               1

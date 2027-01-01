@@ -27,6 +27,12 @@ class Checks(unittest.TestCase):
         generate(self.folder)
         self.assertEqual(load(), load(self.folder))
 
+    def test_numeric_account_ids(self):
+        lines, tickets = load()
+        history = read_csv(DATA / "approved_history.csv")[1:]
+        accounts = {r[1] for rows in (lines, tickets, history) for r in rows}
+        self.assertEqual(accounts, {str(n) for n in range(10001, 10306)})
+
     def test_reference_independent(self):
         with closing(snapshot(*load())) as db:
             controls = query(db, "check", "2025-02", "2025-03")

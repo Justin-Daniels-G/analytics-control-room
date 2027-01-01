@@ -13,7 +13,7 @@ def generate(folder=DATA):
     prices = {}
     for month, first, last in [("2025-01", 1, 240), ("2025-02", 13, 268), ("2025-03", 33, 305)]:
         for i in range(first, last + 1):
-            key = f"M{i:04d}"
+            key = str(10_000 + i)
             price = prices.get(i, rng.choice([1800, 2800, 4800, 6800]))
             if i in prices and rng.random() < .14:
                 price = max(1800, price + rng.choice([-1000, 1000, 2000]))

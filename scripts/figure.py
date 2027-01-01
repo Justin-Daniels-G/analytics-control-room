@@ -50,7 +50,7 @@ def figure():
 
     return render('How three tickets turn a $24 bill into $72',
                           'March 2025  /  Fictional membership ledger  /  Each of two charges repeats three times', [
-        ('Account M0045', dollars(example['actual'][0], example['expected'][0])),
+        (f"Account {example['account']}", dollars(example['actual'][0], example['expected'][0])),
         ('All billed accounts', dollars(audit['proposed'], audit['control']))])
 
 
