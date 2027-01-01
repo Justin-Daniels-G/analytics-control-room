@@ -10,13 +10,18 @@ def generate(folder=DATA):
     folder.mkdir(exist_ok=True, parents=True)
     rng = Random(1114)
     lines, tickets = [], []
-    prices = {}
+    prices, terms = {}, {}
     for month, first, last in [("2025-01", 1, 240), ("2025-02", 13, 268), ("2025-03", 33, 305)]:
         for i in range(first, last + 1):
             key = str(10_000 + i)
             price = prices.get(i, rng.choice([1800, 2800, 4800, 6800]))
             if i in prices and rng.random() < .14:
                 price = max(1800, price + rng.choice([-1000, 1000, 2000]))
+            # Capture the fictional membership choice before emitting any charges.
+            spans = terms.setdefault(key, [])
+            if not spans or spans[-1][3] != price or spans[-1][2] != month:
+                spans.append([key, month, None, price])
+            spans[-1][2] = f"2025-{int(month[-2:]) + 1:02d}"
             prices[i] = price
             lines.append([month, key, "plan", price])
             if i % 3 == 0:
@@ -31,6 +36,7 @@ def generate(folder=DATA):
     ]:
         with (folder / f"{name}.csv").open("w", encoding="utf-8", newline="") as f:
             csv.writer(f, lineterminator="\n").writerows([columns, *rows])
+    return [span for group in terms.values() for span in group]
 
 
 if __name__ == "__main__":

@@ -207,7 +207,7 @@ footer a{color:var(--blue)}
 Analytics Control Room</div>
 <div class="controls">
 <label>Period<select id="month"><option value="2025-03">March 2025</option><option value="2025-02">February 2025</option></select></label>
-<label>Run<select id="scenario"><option value="fanout">Faulty ticket join</option><option value="clean">Corrected report</option><option value="regression">Credit sign error</option><option value="stale">Stale billing file</option><option value="duplicate">Duplicate charge</option></select></label>
+<label>Run<select id="scenario"><option value="fanout">Faulty ticket join</option><option value="swap">Swapped plan charges</option><option value="clean">Corrected report</option><option value="regression">Credit sign error</option><option value="stale">Stale billing file</option><option value="duplicate">Duplicate charge</option></select></label>
 <button id="reset">Reset demo</button>
 </div>
 </div>
@@ -236,7 +236,7 @@ Analytics Control Room</div>
 <p id="last" class="note"></p></div></aside>
 </div>
 <details class="source"><summary>Inspect the SQL behind this run</summary>
-<p id="queryNote"></p><pre id="sql"></pre><h3>Independent source totals</h3><pre id="control"></pre></details>
+<p id="queryNote"></p><pre id="sql"></pre><h3>Source totals and enrollment checks</h3><pre id="control"></pre></details>
 <details class="source"><summary>Definitions, limits and question coverage</summary>
 <p><b>Revenue</b> means monthly billed charges after credits, in US dollars. It excludes collection timing and accounting recognition. Higher and lower bills include plan changes, extras and credit changes. The movements explain the arithmetic. They do not establish causes.</p>
 <p><b>Active members</b> have a plan charge that month. A join is an account present only in the later month. A departure is present only in the earlier one. Churn equals departures divided by the earlier month’s members. Returning members can count as joins.</p>
@@ -316,6 +316,12 @@ function blocked(r){
    '<select id="account" aria-label="Mismatched account"></select>'+
    '<button id="next" aria-label="Next mismatch">›</button></div></div>'+
    '<div id="trace"></div></div>';
+ }else if(r.scenario==='swap'){
+  const rows=r.exceptions.map(x=>'<tr><th scope="row">'+x.account+'</th><td>'+usd(x.expected)+'</td><td>'+usd(x.charged)+'</td><td class="warning">'+sign(x.charged-x.expected)+'</td></tr>');
+  html=heading('Two wrong bills. The total still matches.')+
+   '<p class="explanation">Source checks passed at '+usd(r.checked_total)+'. Two members were billed for each other’s plans. Their differences cancel out.</p>'+
+   '<table id="terms" aria-label="Plan charge comparison"><thead><tr><th>Member</th><th>Plan</th><th>Billed</th><th>Gap</th></tr></thead><tbody>'+rows.join('')+'</tbody></table>'+
+   box('Why the report stopped','Each membership has a start month and an exclusive end month. The plan charges disagree with the terms in effect for '+names[r.month]+'. The prior approval stays in place.');
  }else{
   const stale=r.scenario==='stale';
   html=heading(stale?'Missing billing month':'Duplicate charge')+
@@ -346,15 +352,15 @@ function render(){
  if(fail)$('fix').onclick=()=>{$('scenario').value='clean';render();showReport()};
  $('questions').open=!fail;
  put('questionNote',fail?'Business answers stay on hold until the checks pass.':'This demo recognizes a fixed set of questions. Other requests go to review.');
- put('source','Source files · lines.csv and tickets.csv');
+ put('source','Sources · lines.csv, tickets.csv, enrollments.csv');
  put('count',r.checks.filter(c=>c.ok).length+' / '+r.checks.length+' passed');
  $('checks').innerHTML=r.checks.map(c=>'<details class="check" '+(c.ok?'':'open')+'><summary><span role="img" aria-label="'+(c.ok?'Passed':'Failed')+'" class="mark '+(c.ok?'good':'bad')+'">'+(c.ok?'✓':'×')+'</span>'+c.name+'</summary><p class="note">'+c.detail+'</p></details>').join('');
  $('buttons').hidden=!pending;
  put('decision',fail?'Blocked runs cannot be approved.':metric==='review'?'Clarify the question before review.':status?status+' in this demo. Reset to start over.':'Ready for a human decision. Approval applies to all three metrics for this month.');
  put('last',status==='Approved'?'Approved '+names[r.month]+' report preserved · '+usd(data.runs[r.month].clean.summary.closing)+' billed.':'No approved report for '+names[r.month]+'. Changes stay in this session.');
- put('queryNote',r.sql?'Selected SQL · '+r.sql+'.sql':'Execution stopped before querying.');
+ put('queryNote',r.sql?'Selected SQL · '+r.sql+'.sql':'Report query withheld.');
  put('sql',r.sql?data.queries[r.sql]:'No report query executed.');
- put('control',data.queries.check);
+ put('control',data.queries.check+'\n'+data.queries.enrollments);
 }
 function showReport(){
  if(typeof window!=='undefined'&&window.innerWidth<=900){

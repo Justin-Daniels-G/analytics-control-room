@@ -29,6 +29,11 @@ $('ch').onclick();
 assert($('content').innerHTML.includes('7.81%'));
 $('approve').onclick();
 assert.equal($('badge').textContent,'Approved');
+$('scenario').value='swap';render();
+assert.equal($('badge').textContent,'Blocked');
+assert($('content').innerHTML.includes('10033'));
+assert($('content').innerHTML.includes('+$20'));
+assert($('last').textContent.includes('$11,380'));
 $('scenario').value='stale';render();
 assert($('last').textContent.includes('$11,380'));
 $('reset').onclick();
@@ -68,5 +73,5 @@ for(const m of Object.keys(data.runs)){
 }
 $('reset').onclick();$('fix').onclick();$('reject').onclick();
 assert.equal($('badge').textContent,'Rejected');
-console.log('Dashboard checks passed for 280 question / period / scenario combinations and review controls');
+console.log('Dashboard checks passed for 336 question / period / scenario combinations and review controls');
 `);

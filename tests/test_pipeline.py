@@ -24,7 +24,9 @@ class Checks(unittest.TestCase):
         self.db = self.root / "history.sqlite"
 
     def test_fixture_reproduces(self):
-        generate(self.folder)
+        terms = generate(self.folder)
+        frozen = read_csv(DATA / "enrollments.csv")[1:]
+        self.assertEqual([[str(v) for v in r] for r in terms], frozen)
         self.assertEqual(load(), load(self.folder))
 
     def test_numeric_account_ids(self):
@@ -189,4 +191,40 @@ class Checks(unittest.TestCase):
     def test_saved_evidence(self):
         audit = json.loads((ROOT/"reports/audit.json").read_text(encoding="utf-8"))
         self.assertEqual(audit["runs"]["2025-03"]["clean"],run("2025-03"))
-        self.assertEqual(audit["scores"]["block"]["correct"],224)
+        self.assertEqual(audit["scores"]["block"]["correct"],280)
+
+    def test_current_swap_and_approved_history(self):
+        rid = stage(self.db, run("2025-03"))
+        decide(self.db, rid, "approved", "Reviewer")
+        before = approved(self.db, "2025-03")
+        result = run("2025-03", "swap")
+        self.assertEqual(result["checked_total"], 1138000)
+        self.assertNotIn("sql", result)
+        self.assertEqual(result["status"], "blocked")
+        self.assertEqual([e["charged"] - e["expected"] for e in result["exceptions"]], [-2000, 2000])
+        self.assertIsNone(answer(result, "Why did revenue change?")["values"])
+        with self.assertRaises(ValueError):
+            decide(self.db, stage(self.db, result), "approved", "Reviewer")
+        self.assertEqual(approved(self.db, "2025-03"), before)
+
+    def test_terms_require_exact_coverage(self):
+        path = self.folder / "enrollments.csv"
+        rows = read_csv(path)
+        for changed in (rows + [rows[-1]], rows[:-1],
+                        rows + [["10999","2025-03","2025-04","2800"]],
+                        rows + [["10999","2025-13","2026-01","2800"]],
+                        rows + [["10999","2025-03","2025-03","2800"]]):
+            with path.open("w", newline="") as f:
+                csv.writer(f).writerows(changed)
+            r = run("2025-03", folder=self.folder)
+            self.assertEqual(r["status"], "blocked")
+            self.assertEqual(r["checks"][-1]["name"], "Enrollment terms")
+        path.unlink()
+        self.assertEqual(run("2025-03", folder=self.folder)["status"], "blocked")
+
+    def test_exclusive_end(self):
+        path = self.folder / "enrollments.csv"
+        with path.open("a", newline="") as f:
+            csv.writer(f).writerow(["10999", "2024-12", "2025-02", "2800"])
+        self.assertEqual(run("2025-03", folder=self.folder)["status"], "pending")
+        self.assertEqual(run("2025-02", folder=self.folder)["status"], "blocked")

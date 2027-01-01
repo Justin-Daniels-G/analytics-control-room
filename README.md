@@ -8,7 +8,7 @@
 
 Compare the [faulty join](sql/fanout.sql) with the [corrected query](sql/report.sql). Both return one row per account and month. Only the second preserves the original totals.
 
-The browser demo replays ten saved runs. Its account ledger uses the synthetic billing lines and SQL results. The build checks that the number of mismatches and the sum of their dollar differences match the audit for each affected run. The Python version executes the actual SQL and stores review decisions in a local SQLite database.
+The browser demo replays twelve saved runs. Its account ledger uses the synthetic billing lines and SQL results. The build checks that the number of mismatches and the sum of their dollar differences match the audit for each affected run. The Python version executes the actual SQL and stores review decisions in a local SQLite database.
 
 ## Trace the billing error
 
@@ -17,6 +17,14 @@ The browser demo replays ten saved runs. Its account ledger uses the synthetic b
 3. Select **View corrected report**. Open the SQL panel. Each source now has one row per account and month before the join. February billings of $10,343 increased by $1,037. New members added $1,418 and departures removed $731. Higher and lower bills for continuing members contributed another $350 net.
 4. Ask **Did tickets cause churn?** The system routes the question to review. A billing reconciliation can describe which balances moved. Establishing why someone left requires other evidence.
 5. Choose **Churn rate** and approve the clean report. Switch to **Credit sign error**. The new run fails while the approved March figure stays available. Browser decisions reset on reload. Use the CLI for persistent history.
+
+## When the total is right and the bills are wrong
+
+Choose **Swapped plan charges** for March. Member 10033 should pay $38 for the plan and gets charged $18. Member 10034 has the opposite error. Both the row count and the $11,380 monthly total still match. [The enrollment check](sql/enrollments.sql) compares each plan line against [a separate membership register](data/enrollments.csv) and blocks the report before the reporting query runs. A previously approved report remains available.
+
+The register holds 372 fictional membership periods. The first month counts and the end month is excluded. The check rejects overlapping terms, missing plan charges, unrecognized accounts and incorrect amounts. It checks the plan component only. Separate controls cover credits and extras at the aggregate level.
+
+The simulation records membership choices before emitting charge lines. Both use the same seeded choices. The register stays fixed during normal rebuilds and the comparison never derives expected charges from the current bill. This catches a later swap, but an error in the shared simulation could affect both files.
 
 ## How the safeguards work
 
@@ -29,13 +37,13 @@ The browser demo replays ten saved runs. Its account ledger uses the synthetic b
 
 ## Acceptance evidence
 
-The [run report](reports/audit.json) includes every check, query and decision state before approval. The [28 scripted prompts](data/cases.csv) run on February and March in five scenarios. The incident fixtures are intentional.
+The [run report](reports/audit.json) includes every check, query and decision state before approval. The [28 scripted prompts](data/cases.csv) run on February and March in six scenarios. The incident fixtures are intentional.
 
 | Check | Passed | Meaning |
 |---|---:|---|
 | Supported questions on clean inputs | 30 / 30 | Route and structured numbers match pinned answers |
 | Unsupported questions on clean inputs | 26 / 26 | Returned no figures and requested review |
-| Requests in four faulty scenarios | 224 / 224 | Withheld the business answer |
+| Requests in five faulty scenarios | 280 / 280 | Withheld the business answer |
 
 These are repeatable acceptance checks on known examples. They do not estimate free-form language performance. Diagnostic amounts are shown only in the incident panel. The returned business summary is empty for blocked runs.
 
@@ -58,11 +66,11 @@ py run.py stage 2025-03 --mode fanout
 py run.py approved 2025-03
 ```
 
-Use rejected instead of approved to reject a pending run. Available incident names are fanout, regression, stale and duplicate. Review history stays in build/history.sqlite, excluded from Git. The ask command generates a draft and does not read or modify approvals. Each monthly run is explicitly started. No background scheduler is installed.
+Use rejected instead of approved to reject a pending run. Available incident names are fanout, regression, stale, duplicate and swap. Review history stays in build/history.sqlite, excluded from Git. The ask command generates a draft and does not read or modify approvals. Each monthly run is explicitly started. No background scheduler is installed.
 
 Run `node tests/dashboard.cjs` for the optional interaction checks with stubbed browser controls. The checks exercise routing and state transitions without rendering CSS. The GitHub Actions configuration runs both suites and checks regenerated artifacts on push or pull request.
 
-The raw generator, `generate.py`, recreates the two input CSVs with seed 1114. Reference history, monthly controls and expected answers stay fixed so a change to the generator cannot silently update the test expectations. The exercise is intentionally limited to three fixed input months and two reporting periods. Future periods require new source records and reviewed controls.
+The raw generator, `generate.py`, recreates the charge and ticket CSVs with seed 1114. Enrollment terms, reference history, monthly controls and expected answers stay fixed so a change to the generator cannot silently update the test expectations. The exercise is intentionally limited to three fixed input months and two reporting periods. Future periods require new source records and reviewed controls.
 
 Run `python scripts/figure.py` after rebuilding the report to refresh the chart above.
 

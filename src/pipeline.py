@@ -11,7 +11,7 @@ ROOT = Path(__file__).resolve().parents[1]
 DATA = ROOT / "data"
 RULES = json.loads((DATA / "questions.json").read_text(encoding="utf-8"))
 CONTROL = json.loads((DATA / "control.json").read_text(encoding="utf-8"))
-SCENARIOS = ("clean", "fanout", "regression", "stale", "duplicate")
+SCENARIOS = ("clean", "fanout", "regression", "stale", "duplicate", "swap")
 PERIODS = tuple(sorted(CONTROL))[1:]
 
 
@@ -37,22 +37,41 @@ def load(folder=DATA):
     return [(m, a, k, int(v)) for m, a, k, v in lines[1:]], [tuple(r) for r in tickets[1:]]
 
 
-def snapshot(lines, tickets):
+def terms(folder):
+    rows = read_csv(folder / "enrollments.csv")
+    if rows[0] != ["account", "starts", "ends", "cents"] or len(rows) == 1:
+        raise ValueError("Missing membership terms")
+    ends = {}
+    out = []
+    for account, start, end, cents in sorted(rows[1:]):
+        if (not re.fullmatch(r"[0-9]{5}", account)
+                or not all(re.fullmatch(r"[0-9]{4}-(0[1-9]|1[0-2])", m) for m in (start, end))
+                or end <= start or start < ends.get(account, "")
+                or not re.fullmatch(r"[1-9][0-9]{0,8}", cents)):
+            raise ValueError("Invalid or overlapping membership terms")
+        ends[account] = end
+        out.append((account, start, end, int(cents)))
+    return out
+
+
+def snapshot(lines, tickets, enrollments=()):
     db = sqlite3.connect(":memory:")
     db.row_factory = sqlite3.Row
     db.executescript("""
+        CREATE TABLE enrollments(account TEXT, starts TEXT, ends TEXT, cents INTEGER);
         CREATE TABLE lines(month TEXT, account TEXT, kind TEXT, cents INTEGER);
         CREATE TABLE tickets(month TEXT, account TEXT, ticket_id TEXT);
     """)
     db.executemany("INSERT INTO lines VALUES (?,?,?,?)", lines)
     db.executemany("INSERT INTO tickets VALUES (?,?,?)", tickets)
+    db.executemany("INSERT INTO enrollments VALUES (?,?,?,?)", enrollments)
     db.commit()
     db.execute("PRAGMA query_only = ON")
     return db
 
 
 def query(db, name, prior, current):
-    if name not in ("report", "fanout", "regression", "check"):
+    if name not in ("report", "fanout", "regression", "check", "enrollments"):
         raise ValueError("Unsupported query")
     sql = (ROOT / "sql" / (name + ".sql")).read_text(encoding="utf-8")
     return [dict(r) for r in db.execute(sql, {"prior": prior, "current": current})]
@@ -114,8 +133,15 @@ def run(month, mode="clean", folder=DATA):
              and all((m,a) in plans for m,a,_ in tickets))
     if not check("Keys and signs", valid, f"{duplicates} repeated charge keys. Check charge types, signs, plan links and ticket IDs."):
         return output
+    if mode == "swap":
+        plans = [i for i, (m, _, k, _) in enumerate(lines) if m == month and k == "plan"]
+        a = plans[0]
+        b = next((i for i in plans if lines[i][3] != lines[a][3]), None)
+        if b is None:
+            check("Swap fixture", False, "Two different plan amounts are required.")
+            return output
+        lines[a], lines[b] = (*lines[a][:3], lines[b][3]), (*lines[b][:3], lines[a][3])
     name = mode if mode in ("fanout", "regression") else "report"
-    output["sql"] = name
     reference = ledger(lines, tickets)
     try:
         history = read_csv(folder / "approved_history.csv")
@@ -127,13 +153,25 @@ def run(month, mode="clean", folder=DATA):
         same = False
     if not check("Frozen input", same, f"Compared {prior} source balances and ticket counts with saved account history."):
         return output
-    with closing(snapshot(lines, tickets)) as db:
+    try:
+        agreements = terms(folder)
+    except (OSError, ValueError, IndexError, csv.Error):
+        check("Enrollment terms", False, "Check the membership file for missing or overlapping terms.")
+        return output
+    with closing(snapshot(lines, tickets, agreements)) as db:
         control = query(db, "check", *periods)
         complete = sorted(r["month"] for r in control) == sorted(periods)
         matches = complete and all(dict(CONTROL[r["month"]], month=r["month"]) ==
                       dict(r, lines=sum(x[0] == r["month"] for x in lines)) for r in control)
         if not check("Source totals", matches, "Checked line counts, billed accounts, signed cents and ticket counts against the frozen manifest."):
             return output
+        mismatches = query(db, "enrollments", *periods)
+        if not check("Enrollment terms", not mismatches,
+                     f"{len(mismatches)} differences between active memberships and plan charges."):
+            output["exceptions"] = mismatches
+            output["checked_total"] = control[-1]["billed"]
+            return output
+        output["sql"] = name
         candidate = query(db, name, *periods)
     results = {(r["month"],r["account"]): (r["billed"], r["tickets"]) for r in candidate}
     for m, title in [(prior, "Prior month replay"), (month, "Current month tie-out")]:

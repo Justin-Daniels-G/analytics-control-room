@@ -1,6 +1,7 @@
 {
   "queries": {
     "check": "-- Independent monthly controls. The join under review never appears here.\nSELECT month, COUNT(DISTINCT account) AS members, SUM(cents) AS billed,\n       (SELECT COUNT(*) FROM tickets t WHERE t.month = l.month) AS tickets\nFROM lines l WHERE month IN (:prior, :current)\nGROUP BY month ORDER BY month\n",
+    "enrollments": "-- Compare both directions so a missing bill or an extra account cannot disappear.\nWITH months(month) AS (VALUES (:prior), (:current)),\nexpected AS (\n  SELECT m.month, e.account, e.cents\n  FROM months m JOIN enrollments e\n    ON m.month >= e.starts AND m.month < e.ends\n),\ncharged AS (\n  SELECT month, account, cents FROM lines\n  WHERE month IN (:prior, :current) AND kind = 'plan'\n),\nmembers AS (\n  SELECT month, account FROM expected\n  UNION\n  SELECT month, account FROM charged\n)\nSELECT m.month, m.account, e.cents AS expected, c.cents AS charged\nFROM members m\nLEFT JOIN expected e USING (month, account)\nLEFT JOIN charged c USING (month, account)\nWHERE e.cents IS NOT c.cents\nORDER BY m.month, m.account\n",
     "fanout": "-- Intentionally faulty candidate for the incident exercise.\nSELECT month, account, SUM(cents) AS billed, COUNT(ticket_id) AS tickets\nFROM lines LEFT JOIN tickets USING (month, account)\nWHERE month IN (:prior, :current)\nGROUP BY month, account\nORDER BY month, account\n",
     "regression": "-- Intentionally faulty change. A credit is incorrectly added to the invoice.\nWITH charges AS (\n    SELECT month, account, SUM(ABS(cents)) AS billed\n    FROM lines WHERE month IN (:prior, :current)\n    GROUP BY month, account\n), support AS (\n    SELECT month, account, COUNT(*) AS tickets\n    FROM tickets WHERE month IN (:prior, :current)\n    GROUP BY month, account\n)\nSELECT month, account, billed, COALESCE(tickets, 0) AS tickets\nFROM charges LEFT JOIN support USING (month, account)\nORDER BY month, account\n",
     "report": "-- Aggregate BOTH sources to a common monthly grain before joining.\nWITH charges AS (\n    SELECT month, account, SUM(cents) AS billed\n    FROM lines WHERE month IN (:prior, :current)\n    GROUP BY month, account\n), support AS (\n    SELECT month, account, COUNT(*) AS tickets\n    FROM tickets WHERE month IN (:prior, :current)\n    GROUP BY month, account\n)\nSELECT month, account, billed, COALESCE(tickets, 0) AS tickets\nFROM charges LEFT JOIN support USING (month, account)\nORDER BY month, account\n"
@@ -71,6 +72,11 @@
           {
             "detail": "Checked line counts, billed accounts, signed cents and ticket counts against the frozen manifest.",
             "name": "Source totals",
+            "ok": true
+          },
+          {
+            "detail": "0 differences between active memberships and plan charges.",
+            "name": "Enrollment terms",
             "ok": true
           },
           {
@@ -178,6 +184,11 @@
             "ok": true
           },
           {
+            "detail": "0 differences between active memberships and plan charges.",
+            "name": "Enrollment terms",
+            "ok": true
+          },
+          {
             "detail": "2025-01 · 102 account mismatches across 240 expected accounts.",
             "name": "Prior month replay",
             "ok": false
@@ -244,6 +255,11 @@
             "ok": true
           },
           {
+            "detail": "0 differences between active memberships and plan charges.",
+            "name": "Enrollment terms",
+            "ok": true
+          },
+          {
             "detail": "2025-01 · 69 account mismatches across 240 expected accounts.",
             "name": "Prior month replay",
             "ok": false
@@ -274,6 +290,55 @@
         "scenario": "stale",
         "status": "blocked",
         "summary": null
+      },
+      "swap": {
+        "checked_total": 1034300,
+        "checks": [
+          {
+            "detail": "Expected 2025-01 and 2025-02. Latest charge month is 2025-02.",
+            "name": "Reporting period",
+            "ok": true
+          },
+          {
+            "detail": "0 repeated charge keys. Check charge types, signs, plan links and ticket IDs.",
+            "name": "Keys and signs",
+            "ok": true
+          },
+          {
+            "detail": "Compared 2025-01 source balances and ticket counts with saved account history.",
+            "name": "Frozen input",
+            "ok": true
+          },
+          {
+            "detail": "Checked line counts, billed accounts, signed cents and ticket counts against the frozen manifest.",
+            "name": "Source totals",
+            "ok": true
+          },
+          {
+            "detail": "2 differences between active memberships and plan charges.",
+            "name": "Enrollment terms",
+            "ok": false
+          }
+        ],
+        "exceptions": [
+          {
+            "account": "10013",
+            "charged": 5800,
+            "expected": 4800,
+            "month": "2025-02"
+          },
+          {
+            "account": "10014",
+            "charged": 4800,
+            "expected": 5800,
+            "month": "2025-02"
+          }
+        ],
+        "month": "2025-02",
+        "prior": "2025-01",
+        "scenario": "swap",
+        "status": "blocked",
+        "summary": null
       }
     },
     "2025-03": {
@@ -302,6 +367,11 @@
           {
             "detail": "Checked line counts, billed accounts, signed cents and ticket counts against the frozen manifest.",
             "name": "Source totals",
+            "ok": true
+          },
+          {
+            "detail": "0 differences between active memberships and plan charges.",
+            "name": "Enrollment terms",
             "ok": true
           },
           {
@@ -409,6 +479,11 @@
             "ok": true
           },
           {
+            "detail": "0 differences between active memberships and plan charges.",
+            "name": "Enrollment terms",
+            "ok": true
+          },
+          {
             "detail": "2025-02 · 95 account mismatches across 256 expected accounts.",
             "name": "Prior month replay",
             "ok": false
@@ -475,6 +550,11 @@
             "ok": true
           },
           {
+            "detail": "0 differences between active memberships and plan charges.",
+            "name": "Enrollment terms",
+            "ok": true
+          },
+          {
             "detail": "2025-02 · 53 account mismatches across 256 expected accounts.",
             "name": "Prior month replay",
             "ok": false
@@ -505,6 +585,55 @@
         "scenario": "stale",
         "status": "blocked",
         "summary": null
+      },
+      "swap": {
+        "checked_total": 1138000,
+        "checks": [
+          {
+            "detail": "Expected 2025-02 and 2025-03. Latest charge month is 2025-03.",
+            "name": "Reporting period",
+            "ok": true
+          },
+          {
+            "detail": "0 repeated charge keys. Check charge types, signs, plan links and ticket IDs.",
+            "name": "Keys and signs",
+            "ok": true
+          },
+          {
+            "detail": "Compared 2025-02 source balances and ticket counts with saved account history.",
+            "name": "Frozen input",
+            "ok": true
+          },
+          {
+            "detail": "Checked line counts, billed accounts, signed cents and ticket counts against the frozen manifest.",
+            "name": "Source totals",
+            "ok": true
+          },
+          {
+            "detail": "2 differences between active memberships and plan charges.",
+            "name": "Enrollment terms",
+            "ok": false
+          }
+        ],
+        "exceptions": [
+          {
+            "account": "10033",
+            "charged": 1800,
+            "expected": 3800,
+            "month": "2025-03"
+          },
+          {
+            "account": "10034",
+            "charged": 3800,
+            "expected": 1800,
+            "month": "2025-03"
+          }
+        ],
+        "month": "2025-03",
+        "prior": "2025-02",
+        "scenario": "swap",
+        "status": "blocked",
+        "summary": null
       }
     }
   },
@@ -514,8 +643,8 @@
       "total": 30
     },
     "block": {
-      "correct": 224,
-      "total": 224
+      "correct": 280,
+      "total": 280
     },
     "clarify": {
       "correct": 26,
