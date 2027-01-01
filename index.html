@@ -1,78 +1,237 @@
 <!doctype html>
 <html lang="en">
 <head>
-<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Analytics Control Room · Monthly reporting</title>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Billing reconciliation · Analytics Control Room</title>
 <style>
-:root{--navy:#152735;--ink:#172d3b;--slate:#516472;--blue:#225779;--paper:#f6f5f0;--line:#d8deda;--green:#086954;--orange:#ad481c}
-*{box-sizing:border-box}body{margin:0;background:var(--paper);color:var(--ink);font:15px/1.5 "Segoe UI",Arial,sans-serif;font-variant-numeric:tabular-nums}
-main,.wrap{max-width:1160px;padding-inline:26px;margin:auto}
-header{background:var(--navy);color:#fff}
-.wrap,.row,.brand,.controls,.actions,.switch{display:flex;gap:12px;align-items:center;justify-content:space-between;flex-wrap:wrap}
-.wrap{padding-block:17px}.brand{font-size:18px;font-weight:650;letter-spacing:-.4px}
-.mono,.flag,header small{font:700 11px/1.6 Consolas,monospace;text-transform:uppercase;letter-spacing:1.1px;color:var(--blue)}
-header small{color:#ffc588}
-h1,h2,h3,p{margin:0}h1{font-size:clamp(29px,3.5vw,40px);letter-spacing:-1.3px;line-height:1.15;margin:5px 0 10px}
-h2{font-size:20px;letter-spacing:-.45px;line-height:1.25}h3{font-size:15px}
-.intro{margin-block:28px 18px}.intro p,.note,small{color:var(--slate)}.note,small{font-size:13px}.intro p{max-width:810px}
-button,select,input{font:inherit;color:var(--ink);border:1px solid #b9c7ce;background:white;border-radius:7px;padding:9px 12px;min-width:0}
-button,select{cursor:pointer;font-size:14px;font-weight:600}button:hover{background:#eaf0f2}
-button:focus-visible,select:focus-visible,input:focus-visible,summary:focus-visible{outline:3px solid #d97b24;outline-offset:3px}
-.primary{background:var(--navy);border-color:var(--navy);color:white}.primary:hover{background:#2e5066}
-.controls{justify-content:start;gap:10px 16px;margin-bottom:15px}.controls label{display:flex;align-items:center;gap:8px;font-weight:600;font-size:14px}
-.controls select{max-width:100%}.controls button{margin-left:auto}
-.card{background:white;border:1px solid var(--line);border-radius:14px;padding:21px;min-width:0}
-form{display:flex;gap:8px;margin:10px 0}form input{flex:1;min-width:0}
-.switch{justify-content:flex-start;gap:6px}.switch button{background:#eef3f5;font-size:13px;padding:6px 10px;border:0;color:var(--blue)}
-.switch button:hover{background:#d8e8ed}
-.layout{display:grid;grid-template-columns:minmax(0,1.55fr) minmax(308px,1fr);gap:16px;margin:16px 0;align-items:start}
-.flag{display:inline-block;color:#80510a;background:#fff1ce;padding:4px 9px;border-radius:5px;letter-spacing:.5px}
-.bad{color:#963709;background:#ffebdf}.good{background:#dff3eb;color:var(--green)}
-.lead{font:400 31px/1.15 Georgia,serif;margin:18px 0 9px;letter-spacing:-.65px}
-.rule{border-top:1px solid var(--line);margin-top:18px;padding-top:14px}
-.values{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin:19px 0}
-.values>div{padding:12px;background:#f3f6f6;border-radius:8px}.values b{display:block;font-size:21px;letter-spacing:-.5px}
-.values small{display:block;font-size:12px}.values .warning{background:#fff0e7;color:#963709}
-.item{display:grid;grid-template-columns:130px 1fr 79px;gap:8px;align-items:center;margin:13px 0;font-size:14px}
-.item b{text-align:right}.track{height:15px;background:#f2f4f3;position:relative;border-radius:4px}.track:after{content:"";position:absolute;left:50%;height:100%;border-left:1px solid #96a3a3}
-.track i{display:block;height:100%;position:absolute;background:#0e826b;border-radius:3px}.track .neg{background:#cf6734}
-.box{padding:14px 16px;border-radius:9px;background:#eff5f5;margin-top:15px;font-size:14px}
-.alert{background:#fff2e7;color:#813b15}.box p{margin-top:6px}.box button{margin-top:12px}
-aside .row{margin-bottom:13px}
-.check{padding:8px 0;border-top:1px solid #e2e7e4;font-size:14px}
-summary{cursor:pointer;font-weight:600}.check summary{list-style:none;display:flex;gap:8px;align-items:center}
-.check summary::-webkit-details-marker{display:none}
-.check summary:after{content:"+";margin-left:auto;color:var(--slate)}.check[open] summary:after{content:"−"}
-.check p{margin:6px 0 2px 27px}
-.mark{width:19px;height:19px;display:inline-grid;place-items:center;border-radius:50%;font-weight:700;font-size:12px}
-.actions{gap:8px;margin-top:12px}.actions button{flex:auto}
-#review{font-size:14px}#review p{margin-top:8px}
-pre{background:var(--navy);color:#e3f3f1;overflow:auto;border-radius:10px;padding:18px;font:13px/1.6 Consolas,monospace}
-.source{border-bottom:1px solid var(--line);padding:13px 0}.source summary{font-weight:650}.source p{margin-top:10px;max-width:900px;font-size:14px;color:var(--slate)}
-footer{padding:17px 0 32px;color:var(--slate);font-size:13px}
+:root{--ink:#152844;--blue:#174994;--dim:#506076;--rule:#c9d3df;--faint:#edf3fa;--red:#a9301f;--green:#17604c;--num:"SFMono-Regular",Consolas,"Liberation Mono",monospace;--serif:Georgia,"Times New Roman",serif}
+*{box-sizing:border-box}
+body{background:#e8edf3;color:var(--ink);font:15px/1.48 Arial,Helvetica,sans-serif;margin:0;font-variant-numeric:tabular-nums}
+p,h1,h2,h3{margin:0}
+a,button{color:var(--blue);text-underline-offset:3px}
+button,select,input{font:inherit;min-width:0}
+button,select,summary{cursor:pointer}
+button{padding:0;background:transparent;border:0;font-weight:600}
+button:hover,a:hover{text-decoration:underline}
+button:disabled{opacity:.45;cursor:default}
+input,select{background:#fff;color:var(--ink);border:1px solid #889bb3;border-radius:2px;padding:8px 10px}
+input{width:100%}
+:focus-visible{outline:3px solid #ce7905;outline-offset:3px}
 [hidden]{display:none!important}
-@media(max-width:860px){.layout{grid-template-columns:1fr}.controls button{margin-left:0}.card{padding:17px}main,.wrap{padding-inline:16px}.intro{margin-top:21px}}
-@media(max-width:570px){.controls label{width:100%;justify-content:space-between}.controls select{max-width:69%}.values{gap:5px}.values>div{padding:9px 6px}.values b{font-size:16px}.values small{font-size:11px}.item{grid-template-columns:99px 1fr 62px;font-size:12px;gap:4px}.lead{font-size:26px}.brand{font-size:17px}.wrap{gap:4px}.switch button{font-size:12px}.card{padding:14px}form input{font-size:14px;padding:8px}}
-</style></head>
+.wrap{width:min(1150px,93%);margin:auto}
+.row,.top,.brand,.controls,.identity,.trace-head,.nav,.actions,footer{display:flex;align-items:center;gap:12px}
+.row,.top,.identity,.trace-head,footer{justify-content:space-between}
+header{color:white;background:#133f80}
+.top{min-height:80px;padding:12px 0}
+.brand{font:600 21px/1.1 Arial,sans-serif;letter-spacing:-.045em}
+.brand svg{flex:none}
+.controls{gap:20px}
+.controls label{display:flex;align-items:center;gap:9px;color:#d9e8ff;font-size:14px}
+.controls select{border-color:#86a6d4;color:white;background:#133f80;font-weight:600;color-scheme:dark}
+.controls select option{color:white;background:#133f80}
+.controls :focus-visible{outline-color:#ffd27c}
+#reset{color:white;font-size:14px;text-decoration:underline;text-underline-offset:4px}
+.paper{margin:26px auto 16px;border:1px solid #c4cede;background:white;box-shadow:0 2px 4px #1a315409;padding:0 38px 10px}
+.identity{padding:27px 0 23px;border-bottom:4px double var(--ink);gap:20px}
+.mono{font:600 12px/1.45 var(--num);letter-spacing:.08em;text-transform:uppercase}
+.mono{color:var(--blue);margin-bottom:4px}
+h1{font:normal clamp(40px,4.5vw,60px)/1.04 var(--serif);letter-spacing:-.045em}
+.flag{color:var(--blue);font:700 22px/1.1 var(--num);text-align:center;text-transform:uppercase;letter-spacing:.1em;padding:9px 18px 8px;border:3px double currentColor;outline:1px solid currentColor;outline-offset:3px;transform:rotate(-5deg);margin-right:10px;max-width:240px}
+.bad,.warning{color:var(--red)}
+.good{color:var(--green)}
+.layout{display:grid;grid-template-columns:minmax(0,2fr) minmax(278px,1fr);gap:3.8%;padding:27px 0 29px}
+aside{border-left:1px solid var(--rule);padding-left:10%}
+h2,h3,summary{font-size:19px;letter-spacing:-.025em;line-height:1.25}
+.lead{font:normal 36px/1.1 var(--serif);letter-spacing:-.035em;margin-bottom:10px}
+.note{color:var(--dim)}
+.note{font-size:13px}
+.primary{background:var(--blue);color:#fff;padding:11px 17px;border-radius:2px;font-size:15px}
+.primary:hover{background:#0c3068;text-decoration:none}
+#source{margin-top:16px}
+.values{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;padding:19px 0;margin:22px 0;border-block:1px solid var(--rule)}
+.values div:last-child{text-align:right}
+.values div:nth-child(2){text-align:center}
+.values b,.amount b{font:bold clamp(24px,2.45vw,33px)/1.12 Arial;letter-spacing:-.045em}
+.values small,.amount small{display:block;color:var(--dim);font-size:14px;margin-top:4px}
+.amount{display:flex;align-items:flex-end;justify-content:space-between}
+.amount div:last-child{text-align:right}
+.amount .warning small{color:var(--red)}
+.amount small{margin:0 0 3px}
+.amount b{font-size:clamp(28px,2.9vw,39px)}
+.ruler{display:flex;margin:12px 0 8px;gap:2px;height:27px}
+.ruler span{background:var(--blue)}
+.ruler i{flex:1;background:repeating-linear-gradient(120deg,#fcebe5 0 4px,#be4836 4px 6px);border:1px solid #be4836}
+.query-total{display:flex;justify-content:space-between;gap:10px;align-items:baseline}
+.query-total strong{white-space:nowrap}
+.query-total span{color:var(--dim);font-size:14px}
+.explanation{margin-top:14px}
+.break{margin-top:22px;border-top:1px solid var(--ink);padding-top:19px}
+.trace-head{margin-bottom:14px}
+.trace-head h2{font:normal 25px/1.1 var(--serif);letter-spacing:-.025em}
+.nav{gap:0}
+.nav button,.nav select{height:37px;border:1px solid #8c9db4;border-radius:0}
+.nav select{font:600 15px var(--num);padding:6px 9px}
+.nav button{width:36px;font-size:21px}
+.nav button:first-child{border-right:0}
+.nav button:last-child{border-left:0}
+.nav button:enabled:hover{background:var(--faint);text-decoration:none}
+table{border-collapse:collapse;width:100%;text-align:right;font:15px/1.35 var(--num)}
+th,td{padding:8px 10px;border:1px solid var(--rule)}
+th{font:normal 14px Arial,sans-serif}
+th:first-child{text-align:left}
+thead, .total{background:var(--faint)}
+thead th{font-weight:bold;color:#334f74;font-size:13px}
+.total>*{border-top:3px double #8b9db7;font-weight:bold}
+td.warning{background:#fcf1ee;font-weight:bold}
+.calc{color:var(--dim);font:14px Arial}
+#trace p{margin:12px 0 17px}
+.box{margin-top:18px;padding:12px 15px;border-left:3px solid var(--blue);background:#f0f5fb}
+.box p{margin-top:3px}
+#fix{margin-top:2px}
+.box+#fix{margin-top:20px}
+.item{display:grid;grid-template-columns:139px 1fr 78px;align-items:center;gap:8px;border-bottom:1px solid var(--rule);padding:9px 0}
+.item b{text-align:right;font-family:var(--num)}
+.track{height:22px;position:relative;background:linear-gradient(to right,transparent calc(50% - .5px),#78869a calc(50% - .5px) calc(50% + .5px),transparent calc(50% + .5px))}
+.track i{position:absolute;top:3px;bottom:3px;background:var(--blue)}
+.track .neg{background:#bb5346}
+#count{color:var(--dim);font:13px var(--num);white-space:nowrap}
+#checks{margin-top:12px;border-top:1px solid var(--rule)}
+.check{border-bottom:1px solid var(--rule)}
+.check summary{display:flex;align-items:center;gap:10px;font-size:14px;font-weight:600;letter-spacing:0;padding:11px 0;list-style:none}
+.check summary::-webkit-details-marker{display:none}
+.check summary:after{content:"+";font:18px/1 var(--num);margin-left:auto;color:var(--dim)}
+.check[open] summary:after{content:"−"}
+.mark{font:bold 15px/1 Arial;width:18px;height:18px;display:grid;place-content:center;border:1px solid currentColor}
+.check p{margin:-4px 10px 11px 28px}
+#review{margin-top:24px}
+#decision{margin:8px 0}
+#last{margin-top:10px}
+.actions{gap:18px;padding:6px 0}
+#reject{color:var(--red);text-decoration:underline}
+#questions{margin-top:22px;border-top:1px solid var(--ink);padding-top:17px}
+#questions summary{font-weight:bold;font-size:17px}
+#question{display:flex;margin:12px 0 10px;gap:6px}
+#ask{font-size:14px}
+.switch{display:grid;gap:5px;justify-items:start}
+.switch button{font-size:14px;font-weight:normal;text-align:left;text-decoration:underline}
+.switch button:hover{color:var(--ink)}
+#questions .note{margin-top:10px}
+.source{border-top:1px solid var(--rule);padding:15px 0}
+.source summary{font-size:16px;font-weight:600}
+.source p{margin-top:12px;max-width:85ch}
+pre{background:#f1f5fa;border-left:3px solid var(--blue);padding:16px;font:14px/1.6 var(--num);overflow:auto}
+footer{padding:2px 0 25px;font-size:14px;color:var(--dim)}
+footer a{color:var(--blue)}
+@media(max-width:1060px){
+ .paper{padding-inline:25px}
+ .controls{gap:13px}
+ .controls label{gap:6px}
+ .layout{gap:3%}
+ aside{padding-left:7%}
+ .query-total{display:block}
+ .query-total span{display:block;margin-top:3px}
+ .brand{font-size:19px}
+}
+@media(max-width:900px){
+ .top{display:block;padding:15px 0}
+ .brand{font-size:21px}
+ .controls{margin-top:13px;gap:22px}
+ #reset{margin-left:auto}
+ .layout{display:block}
+ aside{padding:22px 0 0;border:0;border-top:1px solid var(--ink);margin-top:21px}
+ .paper{margin-top:18px}
+ .flag{font-size:18px}
+ .amount b{font-size:33px}
+ .values b{font-size:26px}
+ .query-total{display:flex}
+ .query-total span{margin:0}
+ .switch{display:flex;gap:10px 18px;flex-wrap:wrap}
+ #ask{font-size:16px}
+}
+@media(max-width:680px){
+ body{background:white}
+ .wrap{width:91%}
+ .brand svg{width:31px;height:31px}
+ .brand{font-size:18px;gap:9px}
+ .controls{display:grid;grid-template-columns:1fr 1.35fr;gap:12px}
+ .controls label{display:block;min-width:0;font-size:13px}
+ .controls select{display:block;width:100%;margin-top:4px;padding:8px 2px;font-size:14px}
+ #reset{position:absolute;top:21px;right:4.5%;font-size:13px}
+ .paper{border:none;padding:0;box-shadow:none;margin-top:0}
+ .identity{display:grid;grid-template-columns:1fr auto;padding:19px 0 18px;gap:6px}
+ .identity>div{display:contents}
+ .mono{grid-column:1/-1;font-size:11px;letter-spacing:.025em}
+ h1{font-size:clamp(31px,7vw,43px);max-width:10ch}
+ .flag{font-size:15px;letter-spacing:.06em;padding:6px 9px;margin-right:6px;max-width:119px}
+ .layout{padding:20px 0 24px}
+ .amount b{font-size:29px}
+ .amount small,.values small{font-size:13px}
+ .query-total{display:block}
+ .trace-head h2{font-size:22px}
+ .nav button{width:34px}
+ .nav select{padding-inline:5px}
+ .break{margin-top:16px;padding-top:16px}
+ table{font-size:14px}
+ th,td{padding:8px 6px}
+ .calc,th{font-size:13px}
+ .values{margin:16px 0;gap:4px}
+ .values b{font-size:clamp(18px,5.5vw,26px)}
+ .lead{font-size:31px}
+ .item{grid-template-columns:111px 1fr 63px;font-size:14px}
+ footer{font-size:13px;flex-wrap:wrap;border-top:1px solid var(--rule);padding-top:14px}
+}
+@media(max-width:395px){
+ .brand{font-size:16px;gap:6px}
+ .controls{gap:7px;grid-template-columns:1fr 1.22fr}
+ .controls select{font-size:13px}
+ #reset{font-size:12px}
+ .trace-head{gap:5px}
+ .nav button{width:30px}
+ .trace-head h2{font-size:20px}
+ th,td{padding:7px 4px}
+ thead th,.calc{font-size:12px}
+ .flag{font-size:13px;padding:6px;max-width:95px}
+}
+</style>
+</head>
 <body>
-<header><div class="wrap"><div class="brand"><svg width="32" height="32" viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" fill="#ffbd7a" rx="8"/><path d="M8 22V13M15 22V7M22 22v-6" stroke="#18343e" stroke-width="4" stroke-linecap="round"/></svg>Analytics Control Room</div><small>Fictional memberships &nbsp; / &nbsp; Offline demo</small></div></header>
-<main><div class="intro"><div class="mono">Monthly reporting</div><h1>Can we trust this revenue change?</h1><p>Ask about the selected month, inspect the calculation and decide whether to release the report. Start with the faulty join to see how a convincing total can be wrong.</p></div>
+<header>
+<div class="wrap top">
+<div class="brand">
+<svg viewBox="0 0 42 39" width="40" height="38" fill="none" aria-hidden="true">
+<path d="M2 4h11q5 0 8 4 3-4 8-4h11v28H29q-5 0-8 4-3-4-8-4H2zM21 8v27" stroke="white" stroke-width="2.3"/>
+<path d="M7 12h9m-9 6h9m-9 6h9" stroke="#fff" stroke-width="2"/>
+<path d="m25 18 4 4 7-10" stroke="#a7deff" stroke-width="3"/>
+</svg>
+Analytics Control Room</div>
 <div class="controls">
-<label for="month">Report <select id="month"><option value="2025-03">March 2025</option><option value="2025-02">February 2025</option></select></label>
-<label for="scenario">Run <select id="scenario"><option value="fanout">Faulty ticket join</option><option value="clean">Corrected report</option><option value="regression">Credit sign error</option><option value="stale">Stale billing file</option><option value="duplicate">Duplicate charge</option></select></label>
-<button id="reset">Reset demo</button></div>
-<section class="card"><label for="ask"><b>Ask about this report</b></label>
-<form id="question"><input id="ask" value="Why did revenue change?" maxlength="180" autocomplete="off"><button class="primary" type="submit">Ask</button></form>
-<div class="switch"><button id="rev">Why did revenue change?</button><button id="mem">How many members joined?</button><button id="ch">Churn rate</button><button id="unsupported">Did tickets cause churn?</button></div>
-</section>
+<label>Period<select id="month"><option value="2025-03">March 2025</option><option value="2025-02">February 2025</option></select></label>
+<label>Run<select id="scenario"><option value="fanout">Faulty ticket join</option><option value="clean">Corrected report</option><option value="regression">Credit sign error</option><option value="stale">Stale billing file</option><option value="duplicate">Duplicate charge</option></select></label>
+<button id="reset">Reset demo</button>
+</div>
+</div>
+</header>
+<main class="wrap paper">
+<div class="identity">
+<div><p class="mono"><span id="title"></span> · Fictional data</p><h1>Billing reconciliation</h1></div>
+<span id="badge" class="flag" role="status"></span>
+</div>
 <div class="layout">
-<section class="card"><div class="row"><h2 id="title">Report</h2><span class="flag" id="badge"></span></div>
-<div id="content" aria-live="polite"></div>
-<div class="rule note" id="source"></div>
+<section aria-label="Report">
+<div id="content" aria-live="polite" tabindex="-1"></div>
+<div class="note" id="source"></div>
 </section>
-<aside class="card"><div class="row"><h2>Validation checks</h2><b id="count"></b></div>
+<aside>
+<div class="row"><h2>Validation checks</h2><b id="count"></b></div>
 <div id="checks"></div>
-<div class="rule" id="review"><h3>Reviewer decision</h3><p id="decision" aria-live="polite"></p>
+<details id="questions">
+<summary>Ask about this report</summary>
+<form id="question"><input aria-label="Report question" id="ask" value="Why did revenue change?" maxlength="180" autocomplete="off"><button class="primary" type="submit">Ask</button></form>
+<div class="switch"><button id="rev">Why did revenue change?</button><button id="mem">How many members joined?</button><button id="ch">Churn rate</button><button id="unsupported">Did tickets cause churn?</button></div>
+<p class="note" id="questionNote"></p>
+</details>
+<div id="review"><h3>Reviewer decision</h3><p id="decision" aria-live="polite"></p>
 <div class="actions" id="buttons"><button class="primary" id="approve">Approve report</button><button id="reject">Reject</button></div>
 <p id="last" class="note"></p></div></aside>
 </div>
@@ -84,8 +243,8 @@ footer{padding:17px 0 32px;color:var(--slate);font-size:13px}
 <p><b>Question handling.</b> The router uses a fixed list of supported phrases. Other requests go to review. Input never becomes SQL. The dashboard replays saved Python results. Approvals in this page last until reset or reload. The Python CLI stores decisions separately in SQLite.</p>
 <p id="coverage"></p>
 </details>
-<footer>Justin Gallegos &nbsp; / &nbsp; Analytics Control Room 1.0 &nbsp; / &nbsp; Synthetic data only</footer>
 </main>
+<footer class="wrap"><span>Justin Gallegos · Synthetic membership data · USD</span><a href="https://github.com/Justin-Daniels-G/analytics-control-room">Source and tests ↗</a></footer>
 <script>
 const data={
   "queries": {
@@ -625,21 +784,73 @@ function route(text){
  return Object.keys(data.rules).find(k=>data.rules[k].includes(key))||'review';
 }
 function active(){return data.runs[$('month').value][$('scenario').value]}
-function blocked(r){
- let html=heading('Report withheld')+'<p>These figures are for diagnosis only. No business answer was released.</p>';
- if(r.audit){
-  const a=r.audit,e=a.example;
-  html+=stats([[usd(a.proposed),'Faulty query',1],[usd(a.control),'Source total'],[sign(a.proposed-a.control),'Overstatement',1]]);
-  const explanation=r.scenario==='fanout'?'The query repeated each charge for every ticket. Group charges and tickets separately by account and month before joining them.':'The query treated each credit as a positive charge. Preserve the original signs when summing the ledger.';
-  html+='<div class="box alert"><b>'+a.errors+' account mismatches · Example '+e.account+'</b><p>'+e.lines.map(([k,c])=>k+' '+usd(c)).join(' · ')+' · '+e.expected[1]+' support ticket(s)</p><p>Expected <b>'+usd(e.expected[0])+'</b>. The query returned <b>'+usd(e.actual[0])+'</b>.</p><p>'+explanation+'</p></div>';
- }else{
-  html+=box('Stopped before SQL',r.scenario==='stale'?'The current billing month is absent. Request a fresh file and confirm the reporting date.':'A charge key appeared twice. Check the original extract before deciding which record belongs.');
+const traces={"2025-02":{"fanout":{"M0017":{"lines":{"plan":1800},"source":[1800,3],"result":[5400,3]},"M0022":{"lines":{"plan":4800},"source":[4800,3],"result":[14400,3]},"M0028":{"lines":{"plan":1800},"source":[1800,2],"result":[3600,2]},"M0031":{"lines":{"plan":1800},"source":[1800,2],"result":[3600,2]},"M0032":{"lines":{"plan":1800,"credit":-500},"source":[1300,1],"result":[1300,2]},"M0033":{"lines":{"plan":1800,"extra":600},"source":[2400,1],"result":[2400,2]},"M0034":{"lines":{"plan":1800},"source":[1800,2],"result":[3600,2]},"M0035":{"lines":{"plan":6800,"credit":-500},"source":[6300,1],"result":[6300,2]},"M0042":{"lines":{"plan":6800,"extra":600},"source":[7400,1],"result":[7400,2]},"M0043":{"lines":{"plan":4800},"source":[4800,2],"result":[9600,2]},"M0045":{"lines":{"plan":1800,"extra":600,"credit":-500},"source":[1900,1],"result":[1900,3]},"M0048":{"lines":{"plan":2800,"extra":600},"source":[3400,3],"result":[10200,6]},"M0053":{"lines":{"plan":4800},"source":[4800,2],"result":[9600,2]},"M0054":{"lines":{"plan":1800,"extra":600},"source":[2400,2],"result":[4800,4]},"M0056":{"lines":{"plan":1800},"source":[1800,3],"result":[5400,3]},"M0061":{"lines":{"plan":6800,"credit":-500},"source":[6300,1],"result":[6300,2]},"M0064":{"lines":{"plan":1800,"credit":-500},"source":[1300,2],"result":[2600,4]},"M0065":{"lines":{"plan":4800,"credit":-500},"source":[4300,2],"result":[8600,4]},"M0066":{"lines":{"plan":2800,"extra":600},"source":[3400,1],"result":[3400,2]},"M0068":{"lines":{"plan":3800,"credit":-500},"source":[3300,1],"result":[3300,2]},"M0071":{"lines":{"plan":4800},"source":[4800,2],"result":[9600,2]},"M0075":{"lines":{"plan":3800,"extra":600},"source":[4400,2],"result":[8800,4]},"M0076":{"lines":{"plan":2800},"source":[2800,2],"result":[5600,2]},"M0077":{"lines":{"plan":6800,"credit":-500},"source":[6300,2],"result":[12600,4]},"M0082":{"lines":{"plan":1800},"source":[1800,2],"result":[3600,2]},"M0085":{"lines":{"plan":6800},"source":[6800,3],"result":[20400,3]},"M0089":{"lines":{"plan":6800,"credit":-500},"source":[6300,1],"result":[6300,2]},"M0090":{"lines":{"plan":6800,"extra":600},"source":[7400,1],"result":[7400,2]},"M0096":{"lines":{"plan":2800,"extra":600},"source":[3400,1],"result":[3400,2]},"M0098":{"lines":{"plan":2800},"source":[2800,2],"result":[5600,2]},"M0099":{"lines":{"plan":1800,"extra":600},"source":[2400,3],"result":[7200,6]},"M0105":{"lines":{"plan":6800,"extra":600},"source":[7400,2],"result":[14800,4]},"M0107":{"lines":{"plan":8800},"source":[8800,2],"result":[17600,2]},"M0109":{"lines":{"plan":1800},"source":[1800,3],"result":[5400,3]},"M0110":{"lines":{"plan":1800},"source":[1800,2],"result":[3600,2]},"M0115":{"lines":{"plan":1800},"source":[1800,3],"result":[5400,3]},"M0117":{"lines":{"plan":6800,"extra":600},"source":[7400,2],"result":[14800,4]},"M0120":{"lines":{"plan":4800,"extra":600},"source":[5400,3],"result":[16200,6]},"M0122":{"lines":{"plan":2800},"source":[2800,2],"result":[5600,2]},"M0124":{"lines":{"plan":6800,"credit":-500},"source":[6300,2],"result":[12600,4]},"M0126":{"lines":{"plan":2800,"extra":600},"source":[3400,1],"result":[3400,2]},"M0128":{"lines":{"plan":1800},"source":[1800,2],"result":[3600,2]},"M0129":{"lines":{"plan":4800,"extra":600},"source":[5400,3],"result":[16200,6]},"M0132":{"lines":{"plan":1800,"extra":600},"source":[2400,1],"result":[2400,2]},"M0133":{"lines":{"plan":6800},"source":[6800,2],"result":[13600,2]},"M0134":{"lines":{"plan":2800},"source":[2800,2],"result":[5600,2]},"M0143":{"lines":{"plan":2800},"source":[2800,3],"result":[8400,3]},"M0144":{"lines":{"plan":6800,"extra":600},"source":[7400,2],"result":[14800,4]},"M0147":{"lines":{"plan":4800,"extra":600},"source":[5400,2],"result":[10800,4]},"M0149":{"lines":{"plan":3800},"source":[3800,2],"result":[7600,2]},"M0150":{"lines":{"plan":4800,"extra":600},"source":[5400,2],"result":[10800,4]},"M0151":{"lines":{"plan":4800,"credit":-500},"source":[4300,3],"result":[12900,6]},"M0152":{"lines":{"plan":6800},"source":[6800,3],"result":[20400,3]},"M0153":{"lines":{"plan":6800,"extra":600,"credit":-500},"source":[6900,2],"result":[13800,6]},"M0159":{"lines":{"plan":1800,"extra":600},"source":[2400,1],"result":[2400,2]},"M0160":{"lines":{"plan":2800},"source":[2800,2],"result":[5600,2]},"M0162":{"lines":{"plan":1800,"extra":600},"source":[2400,2],"result":[4800,4]},"M0164":{"lines":{"plan":2800},"source":[2800,3],"result":[8400,3]},"M0165":{"lines":{"plan":4800,"extra":600},"source":[5400,2],"result":[10800,4]},"M0168":{"lines":{"plan":4800,"extra":600},"source":[5400,2],"result":[10800,4]},"M0169":{"lines":{"plan":3800},"source":[3800,2],"result":[7600,2]},"M0170":{"lines":{"plan":1800,"credit":-500},"source":[1300,1],"result":[1300,2]},"M0173":{"lines":{"plan":1800},"source":[1800,3],"result":[5400,3]},"M0177":{"lines":{"plan":4800,"extra":600},"source":[5400,1],"result":[5400,2]},"M0178":{"lines":{"plan":4800},"source":[4800,2],"result":[9600,2]},"M0180":{"lines":{"plan":2800,"extra":600},"source":[3400,1],"result":[3400,2]},"M0181":{"lines":{"plan":2800},"source":[2800,2],"result":[5600,2]},"M0183":{"lines":{"plan":2800,"extra":600},"source":[3400,2],"result":[6800,4]},"M0186":{"lines":{"plan":2800,"extra":600,"credit":-500},"source":[2900,2],"result":[5800,6]},"M0189":{"lines":{"plan":2800,"extra":600},"source":[3400,1],"result":[3400,2]},"M0191":{"lines":{"plan":1800},"source":[1800,2],"result":[3600,2]},"M0195":{"lines":{"plan":2800,"extra":600,"credit":-500},"source":[2900,1],"result":[2900,3]},"M0198":{"lines":{"plan":1800,"extra":600},"source":[2400,2],"result":[4800,4]},"M0201":{"lines":{"plan":2800,"extra":600},"source":[3400,2],"result":[6800,4]},"M0204":{"lines":{"plan":2800,"extra":600,"credit":-500},"source":[2900,1],"result":[2900,3]},"M0207":{"lines":{"plan":1800,"extra":600},"source":[2400,3],"result":[7200,6]},"M0209":{"lines":{"plan":6800},"source":[6800,2],"result":[13600,2]},"M0210":{"lines":{"plan":6800,"extra":600,"credit":-500},"source":[6900,2],"result":[13800,6]},"M0212":{"lines":{"plan":1800,"credit":-500},"source":[1300,1],"result":[1300,2]},"M0213":{"lines":{"plan":3800,"extra":600},"source":[4400,3],"result":[13200,6]},"M0219":{"lines":{"plan":3800,"extra":600},"source":[4400,1],"result":[4400,2]},"M0220":{"lines":{"plan":4800,"credit":-500},"source":[4300,1],"result":[4300,2]},"M0232":{"lines":{"plan":4800},"source":[4800,3],"result":[14400,3]},"M0233":{"lines":{"plan":3800},"source":[3800,2],"result":[7600,2]},"M0240":{"lines":{"plan":2800,"extra":600,"credit":-500},"source":[2900,1],"result":[2900,3]},"M0249":{"lines":{"plan":1800,"extra":600},"source":[2400,1],"result":[2400,2]},"M0251":{"lines":{"plan":4800},"source":[4800,2],"result":[9600,2]},"M0252":{"lines":{"plan":6800,"extra":600},"source":[7400,2],"result":[14800,4]},"M0256":{"lines":{"plan":4800},"source":[4800,2],"result":[9600,2]},"M0258":{"lines":{"plan":1800,"extra":600},"source":[2400,1],"result":[2400,2]},"M0259":{"lines":{"plan":2800,"credit":-500},"source":[2300,1],"result":[2300,2]},"M0260":{"lines":{"plan":2800},"source":[2800,2],"result":[5600,2]},"M0262":{"lines":{"plan":1800,"credit":-500},"source":[1300,2],"result":[2600,4]},"M0263":{"lines":{"plan":4800},"source":[4800,2],"result":[9600,2]},"M0265":{"lines":{"plan":4800},"source":[4800,3],"result":[14400,3]}},"regression":{"M0016":{"lines":{"plan":1800,"credit":-500},"source":[1300,0],"result":[2300,0]},"M0020":{"lines":{"plan":4800,"credit":-500},"source":[4300,0],"result":[5300,0]},"M0023":{"lines":{"plan":5800,"credit":-500},"source":[5300,0],"result":[6300,0]},"M0025":{"lines":{"plan":4800,"credit":-500},"source":[4300,0],"result":[5300,0]},"M0032":{"lines":{"plan":1800,"credit":-500},"source":[1300,1],"result":[2300,1]},"M0035":{"lines":{"plan":6800,"credit":-500},"source":[6300,1],"result":[7300,1]},"M0037":{"lines":{"plan":6800,"credit":-500},"source":[6300,0],"result":[7300,0]},"M0039":{"lines":{"plan":4800,"extra":600,"credit":-500},"source":[4900,0],"result":[5900,0]},"M0040":{"lines":{"plan":1800,"credit":-500},"source":[1300,0],"result":[2300,0]},"M0045":{"lines":{"plan":1800,"extra":600,"credit":-500},"source":[1900,1],"result":[2900,1]},"M0060":{"lines":{"plan":6800,"extra":600,"credit":-500},"source":[6900,0],"result":[7900,0]},"M0061":{"lines":{"plan":6800,"credit":-500},"source":[6300,1],"result":[7300,1]},"M0064":{"lines":{"plan":1800,"credit":-500},"source":[1300,2],"result":[2300,2]},"M0065":{"lines":{"plan":4800,"credit":-500},"source":[4300,2],"result":[5300,2]},"M0068":{"lines":{"plan":3800,"credit":-500},"source":[3300,1],"result":[4300,1]},"M0069":{"lines":{"plan":4800,"extra":600,"credit":-500},"source":[4900,0],"result":[5900,0]},"M0072":{"lines":{"plan":6800,"extra":600,"credit":-500},"source":[6900,0],"result":[7900,0]},"M0077":{"lines":{"plan":6800,"credit":-500},"source":[6300,2],"result":[7300,2]},"M0078":{"lines":{"plan":8800,"extra":600,"credit":-500},"source":[8900,0],"result":[9900,0]},"M0080":{"lines":{"plan":1800,"credit":-500},"source":[1300,0],"result":[2300,0]},"M0087":{"lines":{"plan":1800,"extra":600,"credit":-500},"source":[1900,0],"result":[2900,0]},"M0089":{"lines":{"plan":6800,"credit":-500},"source":[6300,1],"result":[7300,1]},"M0095":{"lines":{"plan":1800,"credit":-500},"source":[1300,0],"result":[2300,0]},"M0100":{"lines":{"plan":6800,"credit":-500},"source":[6300,0],"result":[7300,0]},"M0111":{"lines":{"plan":6800,"extra":600,"credit":-500},"source":[6900,0],"result":[7900,0]},"M0112":{"lines":{"plan":1800,"credit":-500},"source":[1300,0],"result":[2300,0]},"M0124":{"lines":{"plan":6800,"credit":-500},"source":[6300,2],"result":[7300,2]},"M0130":{"lines":{"plan":2800,"credit":-500},"source":[2300,0],"result":[3300,0]},"M0146":{"lines":{"plan":2800,"credit":-500},"source":[2300,0],"result":[3300,0]},"M0151":{"lines":{"plan":4800,"credit":-500},"source":[4300,3],"result":[5300,3]},"M0153":{"lines":{"plan":6800,"extra":600,"credit":-500},"source":[6900,2],"result":[7900,2]},"M0157":{"lines":{"plan":4800,"credit":-500},"source":[4300,0],"result":[5300,0]},"M0167":{"lines":{"plan":2800,"credit":-500},"source":[2300,0],"result":[3300,0]},"M0170":{"lines":{"plan":1800,"credit":-500},"source":[1300,1],"result":[2300,1]},"M0174":{"lines":{"plan":4800,"extra":600,"credit":-500},"source":[4900,0],"result":[5900,0]},"M0175":{"lines":{"plan":6800,"credit":-500},"source":[6300,0],"result":[7300,0]},"M0186":{"lines":{"plan":2800,"extra":600,"credit":-500},"source":[2900,2],"result":[3900,2]},"M0187":{"lines":{"plan":4800,"credit":-500},"source":[4300,0],"result":[5300,0]},"M0192":{"lines":{"plan":2800,"extra":600,"credit":-500},"source":[2900,0],"result":[3900,0]},"M0195":{"lines":{"plan":2800,"extra":600,"credit":-500},"source":[2900,1],"result":[3900,1]},"M0204":{"lines":{"plan":2800,"extra":600,"credit":-500},"source":[2900,1],"result":[3900,1]},"M0210":{"lines":{"plan":6800,"extra":600,"credit":-500},"source":[6900,2],"result":[7900,2]},"M0212":{"lines":{"plan":1800,"credit":-500},"source":[1300,1],"result":[2300,1]},"M0220":{"lines":{"plan":4800,"credit":-500},"source":[4300,1],"result":[5300,1]},"M0222":{"lines":{"plan":1800,"extra":600,"credit":-500},"source":[1900,0],"result":[2900,0]},"M0228":{"lines":{"plan":2800,"extra":600,"credit":-500},"source":[2900,0],"result":[3900,0]},"M0234":{"lines":{"plan":4800,"extra":600,"credit":-500},"source":[4900,0],"result":[5900,0]},"M0236":{"lines":{"plan":2800,"credit":-500},"source":[2300,0],"result":[3300,0]},"M0240":{"lines":{"plan":2800,"extra":600,"credit":-500},"source":[2900,1],"result":[3900,1]},"M0255":{"lines":{"plan":6800,"extra":600,"credit":-500},"source":[6900,0],"result":[7900,0]},"M0259":{"lines":{"plan":2800,"credit":-500},"source":[2300,1],"result":[3300,1]},"M0262":{"lines":{"plan":1800,"credit":-500},"source":[1300,2],"result":[2300,2]},"M0264":{"lines":{"plan":1800,"extra":600,"credit":-500},"source":[1900,0],"result":[2900,0]}}},"2025-03":{"fanout":{"M0034":{"lines":{"plan":1800},"source":[1800,2],"result":[3600,2]},"M0037":{"lines":{"plan":6800,"credit":-500},"source":[6300,1],"result":[6300,2]},"M0039":{"lines":{"plan":4800,"extra":600},"source":[5400,1],"result":[5400,2]},"M0045":{"lines":{"plan":1800,"extra":600},"source":[2400,3],"result":[7200,6]},"M0046":{"lines":{"plan":6800},"source":[6800,2],"result":[13600,2]},"M0055":{"lines":{"plan":7800},"source":[7800,2],"result":[15600,2]},"M0059":{"lines":{"plan":1800},"source":[1800,2],"result":[3600,2]},"M0066":{"lines":{"plan":2800,"extra":600},"source":[3400,2],"result":[6800,4]},"M0076":{"lines":{"plan":2800},"source":[2800,2],"result":[5600,2]},"M0087":{"lines":{"plan":1800,"extra":600},"source":[2400,3],"result":[7200,6]},"M0088":{"lines":{"plan":2800},"source":[2800,3],"result":[8400,3]},"M0095":{"lines":{"plan":1800},"source":[1800,3],"result":[5400,3]},"M0096":{"lines":{"plan":2800,"extra":600},"source":[3400,1],"result":[3400,2]},"M0099":{"lines":{"plan":1800,"extra":600},"source":[2400,2],"result":[4800,4]},"M0101":{"lines":{"plan":4800,"credit":-500},"source":[4300,1],"result":[4300,2]},"M0105":{"lines":{"plan":6800,"extra":600,"credit":-500},"source":[6900,2],"result":[13800,6]},"M0108":{"lines":{"plan":1800,"extra":600},"source":[2400,1],"result":[2400,2]},"M0109":{"lines":{"plan":1800},"source":[1800,2],"result":[3600,2]},"M0111":{"lines":{"plan":6800,"extra":600},"source":[7400,1],"result":[7400,2]},"M0117":{"lines":{"plan":6800,"extra":600},"source":[7400,1],"result":[7400,2]},"M0118":{"lines":{"plan":6800,"credit":-500},"source":[6300,1],"result":[6300,2]},"M0119":{"lines":{"plan":2800},"source":[2800,3],"result":[8400,3]},"M0123":{"lines":{"plan":2800,"extra":600,"credit":-500},"source":[2900,1],"result":[2900,3]},"M0125":{"lines":{"plan":3800},"source":[3800,3],"result":[11400,3]},"M0130":{"lines":{"plan":2800},"source":[2800,3],"result":[8400,3]},"M0131":{"lines":{"plan":4800},"source":[4800,3],"result":[14400,3]},"M0132":{"lines":{"plan":1800,"extra":600},"source":[2400,1],"result":[2400,2]},"M0133":{"lines":{"plan":6800},"source":[6800,2],"result":[13600,2]},"M0136":{"lines":{"plan":3800,"credit":-500},"source":[3300,2],"result":[6600,4]},"M0141":{"lines":{"plan":6800,"extra":600},"source":[7400,1],"result":[7400,2]},"M0144":{"lines":{"plan":6800,"extra":600},"source":[7400,1],"result":[7400,2]},"M0148":{"lines":{"plan":6800},"source":[6800,2],"result":[13600,2]},"M0150":{"lines":{"plan":4800,"extra":600},"source":[5400,2],"result":[10800,4]},"M0152":{"lines":{"plan":6800,"credit":-500},"source":[6300,1],"result":[6300,2]},"M0156":{"lines":{"plan":2800,"extra":600},"source":[3400,2],"result":[6800,4]},"M0159":{"lines":{"plan":1800,"extra":600},"source":[2400,3],"result":[7200,6]},"M0161":{"lines":{"plan":2800,"credit":-500},"source":[2300,2],"result":[4600,4]},"M0163":{"lines":{"plan":2800},"source":[2800,3],"result":[8400,3]},"M0165":{"lines":{"plan":4800,"extra":600},"source":[5400,1],"result":[5400,2]},"M0169":{"lines":{"plan":3800},"source":[3800,2],"result":[7600,2]},"M0170":{"lines":{"plan":1800},"source":[1800,2],"result":[3600,2]},"M0171":{"lines":{"plan":7800,"extra":600},"source":[8400,1],"result":[8400,2]},"M0175":{"lines":{"plan":6800,"credit":-500},"source":[6300,3],"result":[18900,6]},"M0178":{"lines":{"plan":4800},"source":[4800,2],"result":[9600,2]},"M0180":{"lines":{"plan":3800,"extra":600},"source":[4400,3],"result":[13200,6]},"M0182":{"lines":{"plan":4800},"source":[4800,3],"result":[14400,3]},"M0185":{"lines":{"plan":2800},"source":[2800,2],"result":[5600,2]},"M0186":{"lines":{"plan":2800,"extra":600},"source":[3400,2],"result":[6800,4]},"M0188":{"lines":{"plan":4800,"credit":-500},"source":[4300,3],"result":[12900,6]},"M0189":{"lines":{"plan":2800,"extra":600},"source":[3400,1],"result":[3400,2]},"M0190":{"lines":{"plan":1800,"credit":-500},"source":[1300,1],"result":[1300,2]},"M0193":{"lines":{"plan":4800},"source":[4800,2],"result":[9600,2]},"M0198":{"lines":{"plan":1800,"extra":600},"source":[2400,1],"result":[2400,2]},"M0201":{"lines":{"plan":2800,"extra":600},"source":[3400,2],"result":[6800,4]},"M0207":{"lines":{"plan":1800,"extra":600,"credit":-500},"source":[1900,3],"result":[5700,9]},"M0210":{"lines":{"plan":6800,"extra":600},"source":[7400,1],"result":[7400,2]},"M0213":{"lines":{"plan":3800,"extra":600},"source":[4400,2],"result":[8800,4]},"M0217":{"lines":{"plan":6800},"source":[6800,3],"result":[20400,3]},"M0222":{"lines":{"plan":1800,"extra":600},"source":[2400,1],"result":[2400,2]},"M0225":{"lines":{"plan":4800,"extra":600,"credit":-500},"source":[4900,3],"result":[14700,9]},"M0228":{"lines":{"plan":2800,"extra":600,"credit":-500},"source":[2900,2],"result":[5800,6]},"M0231":{"lines":{"plan":1800,"extra":600,"credit":-500},"source":[1900,1],"result":[1900,3]},"M0234":{"lines":{"plan":4800,"extra":600},"source":[5400,1],"result":[5400,2]},"M0235":{"lines":{"plan":6800,"credit":-500},"source":[6300,2],"result":[12600,4]},"M0236":{"lines":{"plan":2800,"credit":-500},"source":[2300,3],"result":[6900,6]},"M0237":{"lines":{"plan":6800,"extra":600},"source":[7400,2],"result":[14800,4]},"M0239":{"lines":{"plan":4800},"source":[4800,2],"result":[9600,2]},"M0240":{"lines":{"plan":2800,"extra":600},"source":[3400,1],"result":[3400,2]},"M0244":{"lines":{"plan":1800},"source":[1800,2],"result":[3600,2]},"M0245":{"lines":{"plan":1800},"source":[1800,2],"result":[3600,2]},"M0250":{"lines":{"plan":2800,"credit":-500},"source":[2300,1],"result":[2300,2]},"M0253":{"lines":{"plan":1800},"source":[1800,3],"result":[5400,3]},"M0254":{"lines":{"plan":2800},"source":[2800,2],"result":[5600,2]},"M0255":{"lines":{"plan":6800,"extra":600},"source":[7400,1],"result":[7400,2]},"M0257":{"lines":{"plan":6800},"source":[6800,2],"result":[13600,2]},"M0259":{"lines":{"plan":1800,"credit":-500},"source":[1300,2],"result":[2600,4]},"M0270":{"lines":{"plan":6800,"extra":600},"source":[7400,1],"result":[7400,2]},"M0272":{"lines":{"plan":1800},"source":[1800,3],"result":[5400,3]},"M0274":{"lines":{"plan":2800},"source":[2800,2],"result":[5600,2]},"M0276":{"lines":{"plan":1800,"extra":600},"source":[2400,1],"result":[2400,2]},"M0278":{"lines":{"plan":4800},"source":[4800,3],"result":[14400,3]},"M0281":{"lines":{"plan":6800},"source":[6800,2],"result":[13600,2]},"M0285":{"lines":{"plan":4800,"extra":600,"credit":-500},"source":[4900,1],"result":[4900,3]},"M0295":{"lines":{"plan":1800},"source":[1800,3],"result":[5400,3]},"M0297":{"lines":{"plan":1800,"extra":600},"source":[2400,3],"result":[7200,6]},"M0300":{"lines":{"plan":4800,"extra":600},"source":[5400,3],"result":[16200,6]},"M0303":{"lines":{"plan":6800,"extra":600},"source":[7400,2],"result":[14800,4]},"M0304":{"lines":{"plan":1800},"source":[1800,3],"result":[5400,3]},"M0305":{"lines":{"plan":1800,"credit":-500},"source":[1300,3],"result":[3900,6]}},"regression":{"M0037":{"lines":{"plan":6800,"credit":-500},"source":[6300,1],"result":[7300,1]},"M0043":{"lines":{"plan":4800,"credit":-500},"source":[4300,0],"result":[5300,0]},"M0044":{"lines":{"plan":2800,"credit":-500},"source":[2300,0],"result":[3300,0]},"M0048":{"lines":{"plan":3800,"extra":600,"credit":-500},"source":[3900,0],"result":[4900,0]},"M0050":{"lines":{"plan":1800,"credit":-500},"source":[1300,0],"result":[2300,0]},"M0053":{"lines":{"plan":4800,"credit":-500},"source":[4300,0],"result":[5300,0]},"M0061":{"lines":{"plan":6800,"credit":-500},"source":[6300,0],"result":[7300,0]},"M0068":{"lines":{"plan":3800,"credit":-500},"source":[3300,0],"result":[4300,0]},"M0073":{"lines":{"plan":4800,"credit":-500},"source":[4300,0],"result":[5300,0]},"M0077":{"lines":{"plan":6800,"credit":-500},"source":[6300,0],"result":[7300,0]},"M0089":{"lines":{"plan":6800,"credit":-500},"source":[6300,0],"result":[7300,0]},"M0090":{"lines":{"plan":6800,"extra":600,"credit":-500},"source":[6900,0],"result":[7900,0]},"M0093":{"lines":{"plan":3800,"extra":600,"credit":-500},"source":[3900,0],"result":[4900,0]},"M0101":{"lines":{"plan":4800,"credit":-500},"source":[4300,1],"result":[5300,1]},"M0105":{"lines":{"plan":6800,"extra":600,"credit":-500},"source":[6900,2],"result":[7900,2]},"M0110":{"lines":{"plan":1800,"credit":-500},"source":[1300,0],"result":[2300,0]},"M0118":{"lines":{"plan":6800,"credit":-500},"source":[6300,1],"result":[7300,1]},"M0121":{"lines":{"plan":6800,"credit":-500},"source":[6300,0],"result":[7300,0]},"M0123":{"lines":{"plan":2800,"extra":600,"credit":-500},"source":[2900,1],"result":[3900,1]},"M0128":{"lines":{"plan":1800,"credit":-500},"source":[1300,0],"result":[2300,0]},"M0135":{"lines":{"plan":4800,"extra":600,"credit":-500},"source":[4900,0],"result":[5900,0]},"M0136":{"lines":{"plan":3800,"credit":-500},"source":[3300,2],"result":[4300,2]},"M0137":{"lines":{"plan":4800,"credit":-500},"source":[4300,0],"result":[5300,0]},"M0147":{"lines":{"plan":4800,"extra":600,"credit":-500},"source":[4900,0],"result":[5900,0]},"M0152":{"lines":{"plan":6800,"credit":-500},"source":[6300,1],"result":[7300,1]},"M0161":{"lines":{"plan":2800,"credit":-500},"source":[2300,2],"result":[3300,2]},"M0164":{"lines":{"plan":2800,"credit":-500},"source":[2300,0],"result":[3300,0]},"M0175":{"lines":{"plan":6800,"credit":-500},"source":[6300,3],"result":[7300,3]},"M0188":{"lines":{"plan":4800,"credit":-500},"source":[4300,3],"result":[5300,3]},"M0190":{"lines":{"plan":1800,"credit":-500},"source":[1300,1],"result":[2300,1]},"M0195":{"lines":{"plan":2800,"extra":600,"credit":-500},"source":[2900,0],"result":[3900,0]},"M0197":{"lines":{"plan":3800,"credit":-500},"source":[3300,0],"result":[4300,0]},"M0205":{"lines":{"plan":1800,"credit":-500},"source":[1300,0],"result":[2300,0]},"M0207":{"lines":{"plan":1800,"extra":600,"credit":-500},"source":[1900,3],"result":[2900,3]},"M0216":{"lines":{"plan":4800,"extra":600,"credit":-500},"source":[4900,0],"result":[5900,0]},"M0220":{"lines":{"plan":4800,"credit":-500},"source":[4300,0],"result":[5300,0]},"M0225":{"lines":{"plan":4800,"extra":600,"credit":-500},"source":[4900,3],"result":[5900,3]},"M0228":{"lines":{"plan":2800,"extra":600,"credit":-500},"source":[2900,2],"result":[3900,2]},"M0229":{"lines":{"plan":6800,"credit":-500},"source":[6300,0],"result":[7300,0]},"M0231":{"lines":{"plan":1800,"extra":600,"credit":-500},"source":[1900,1],"result":[2900,1]},"M0235":{"lines":{"plan":6800,"credit":-500},"source":[6300,2],"result":[7300,2]},"M0236":{"lines":{"plan":2800,"credit":-500},"source":[2300,3],"result":[3300,3]},"M0238":{"lines":{"plan":1800,"credit":-500},"source":[1300,0],"result":[2300,0]},"M0247":{"lines":{"plan":2800,"credit":-500},"source":[2300,0],"result":[3300,0]},"M0249":{"lines":{"plan":1800,"extra":600,"credit":-500},"source":[1900,0],"result":[2900,0]},"M0250":{"lines":{"plan":2800,"credit":-500},"source":[2300,1],"result":[3300,1]},"M0256":{"lines":{"plan":4800,"credit":-500},"source":[4300,0],"result":[5300,0]},"M0259":{"lines":{"plan":1800,"credit":-500},"source":[1300,2],"result":[2300,2]},"M0261":{"lines":{"plan":4800,"extra":600,"credit":-500},"source":[4900,0],"result":[5900,0]},"M0265":{"lines":{"plan":4800,"credit":-500},"source":[4300,0],"result":[5300,0]},"M0277":{"lines":{"plan":2800,"credit":-500},"source":[2300,0],"result":[3300,0]},"M0285":{"lines":{"plan":4800,"extra":600,"credit":-500},"source":[4900,1],"result":[5900,1]},"M0288":{"lines":{"plan":4800,"extra":600,"credit":-500},"source":[4900,0],"result":[5900,0]},"M0305":{"lines":{"plan":1800,"credit":-500},"source":[1300,3],"result":[2300,3]}}}};
+const label={plan:'Plan',extra:'Extra',credit:'Credit'};
+const amountChanged=row=>row.source[0]!==row.result[0];
+function traceTable(row,mode){
+ const {lines,source,result}=row;
+ const fanout=mode==='fanout',tickets=source[1],items=Object.entries(lines);
+ const mult=fanout?Math.max(tickets,1):1;
+ const formula=fanout?'× '+mult+(mult===1?' ticket':' tickets'):'';
+ const ticketMath=fanout?'× '+items.length+(items.length===1?' line':' lines'):'Count';
+ const difference=result[0]-source[0];
+ const billLines=items.map(([kind,cents])=>{
+  const proposed=fanout?cents*mult:Math.abs(cents);
+  const math=fanout?formula:'ABS('+usd(cents)+')';
+  return '<tr><th scope="row">'+label[kind]+'</th><td>'+usd(cents)+'</td><td class="calc">'+math+'</td>'+
+   '<td class="'+(proposed!==cents?'warning':'')+'">'+usd(proposed)+'</td></tr>';
+ }).join('');
+ const note=!fanout?'The query turned a credit into a charge. Summing signed amounts preserves the credit.':
+  !difference?'The bill is correct. The same support ticket appears once for each billing line, inflating the ticket count.':
+  'The join produced '+items.length*mult+' rows. Each charge appears '+mult+' times. Total the charges and count the tickets separately before joining.';
+ return '<table aria-label="Account reconciliation"><thead><tr><th>Item</th><th>Source</th><th>Calculation</th><th>Query</th></tr></thead><tbody>'+
+  billLines+'<tr class="total"><th scope="row">Bill</th><td>'+usd(source[0])+'</td><td>'+sign(difference)+'</td><td class="'+(difference?'warning':'')+'">'+usd(result[0])+'</td></tr>'+
+  '<tr><th scope="row">Tickets</th><td>'+tickets+'</td><td class="calc">'+ticketMath+'</td><td class="'+(tickets!==result[1]?'warning':'')+'">'+result[1]+'</td></tr></tbody></table>'+
+  '<p>'+note+'</p>';
+}
+function attachTrace(r){
+ const records=traces[r.month][r.scenario],ids=Object.keys(records),picker=$('account');
+ picker.innerHTML=ids.map(id=>'<option>'+id.replaceAll('&','&amp;').replaceAll('<','&lt;')+'</option>').join('');
+ function select(id){
+  picker.value=id;
+  const i=ids.indexOf(id);
+  $('prev').disabled=i===0;
+  $('next').disabled=i===ids.length-1;
+  $('trace').innerHTML=traceTable(records[id],r.scenario);
  }
- return html+'<div class="box"><b>Compare the repair</b><p>Replay the same period with validated data and corrected SQL.</p><button id="fix" class="primary">View corrected report →</button></div>';
+ picker.onchange=()=>select(picker.value);
+ $('prev').onclick=()=>select(ids[ids.indexOf(picker.value)-1]);
+ $('next').onclick=()=>select(ids[ids.indexOf(picker.value)+1]);
+ select(r.audit.example.account);
+}
+function blocked(r){
+ const a=r.audit;
+ let html='';
+ if(a){
+  const changed=Object.values(traces[r.month][r.scenario]).filter(amountChanged).length;
+  const summary=changed===a.errors?'All '+a.errors+' mismatches changed the billed amount.':
+   'Of '+a.errors+' mismatched accounts, '+changed+' had inflated bills and '+(a.errors-changed)+' had only a ticket count error.';
+  html='<div class="amount"><div><small>Source billings</small><b>'+usd(a.control)+'</b></div>'+
+   '<div class="warning"><small>Overstatement</small><b>'+sign(a.proposed-a.control)+'</b></div></div>'+
+   '<div class="ruler" aria-hidden="true"><span style="width:'+100*a.control/a.proposed+'%"></span><i></i></div>'+
+   '<div class="query-total"><strong>Query total '+usd(a.proposed)+'</strong><span>Diagnostic amounts only. Report withheld.</span></div>'+
+   '<p class="explanation">'+summary+'</p>'+
+   '<div class="break"><div class="trace-head"><h2>Account ledger</h2>'+
+   '<div class="nav"><button id="prev" aria-label="Previous mismatch">‹</button>'+
+   '<select id="account" aria-label="Mismatched account"></select>'+
+   '<button id="next" aria-label="Next mismatch">›</button></div></div>'+
+   '<div id="trace"></div></div>';
+ }else{
+  const stale=r.scenario==='stale';
+  html=heading(stale?'Missing billing month':'Duplicate charge')+
+   '<p>Validation stopped the run before the report query could execute.</p>'+
+   box('Required correction',stale?'Request a fresh billing file and confirm the reporting date.':'A charge key appeared twice. Check the original extract before deciding which record belongs.');
+ }
+ return html+'<button id="fix" class="primary">View corrected report →</button>';
 }
 function report(r){
  const s=r.summary,prev=names[r.prior],now=names[r.month];
- if(metric==='review')return heading('Reviewer needed')+'<p>This wording or analysis falls outside the supported questions. Try one of the first three examples above.</p>'+box('Why stop here?','Billing and ticket records alone cannot show that a ticket caused someone to leave. No new query was generated.');
+ if(metric==='review')return heading('Reviewer needed')+'<p>This wording or analysis falls outside the supported questions. Select a supported question about billing, membership or churn.</p>'+box('Why stop here?','Billing and ticket records alone cannot show that a ticket caused someone to leave. No new query was generated.');
  if(metric==='members')return heading(s.closing_count+' active members')+stats([[s.opening_count,prev],[s.joined,'Joined'],[s.lost,'Departed']])+box('Membership reconciliation',s.opening_count+' + '+s.joined+' − '+s.lost+' = '+s.closing_count+' members in '+now+'. One plan charge identifies each active member.');
  if(metric==='churn')return heading(s.churn.toFixed(2)+'% monthly churn')+stats([[s.opening_count,'Opening members'],[s.lost,'Departed'],[s.joined,'Joined']])+box('How it was calculated',s.lost+' members billed in '+prev+' were absent in '+now+'. Divide by the '+s.opening_count+' opening members. New members do not enter the denominator.');
  const diff=s.closing-s.opening,p=s.parts,rows=[['New members',p.joined],['Higher bills',p.upgrades],['Lower bills',p.downgrades],['Departures',p.departed]];
@@ -655,10 +866,13 @@ function render(){
  put('title',names[r.prior]+' → '+names[r.month]+' 2025');put('badge',badge);
  $('badge').className='flag '+(fail||badge==='Rejected'?'bad':badge==='Approved'?'good':'');
  $('content').innerHTML=fail?blocked(r):report(r);
- if(fail)$('fix').onclick=()=>{$('scenario').value='clean';render()};
- put('source','Sources · lines.csv and tickets.csv · '+r.prior+' to '+r.month+'. '+(fail?'Checks failed.':'Billed amounts include signed credits. No causal inference.'));
+ if(fail&&r.audit)attachTrace(r);
+ if(fail)$('fix').onclick=()=>{$('scenario').value='clean';render();showReport()};
+ $('questions').open=!fail;
+ put('questionNote',fail?'Business answers stay on hold until the checks pass.':'This demo recognizes a fixed set of questions. Other requests go to review.');
+ put('source','Source files · lines.csv and tickets.csv');
  put('count',r.checks.filter(c=>c.ok).length+' / '+r.checks.length+' passed');
- $('checks').innerHTML=r.checks.map(c=>'<details class="check" '+(c.ok?'':'open')+'><summary><span class="mark '+(c.ok?'good':'bad')+'">'+(c.ok?'✓':'×')+'</span>'+c.name+'</summary><p class="note">'+c.detail+'</p></details>').join('');
+ $('checks').innerHTML=r.checks.map(c=>'<details class="check" '+(c.ok?'':'open')+'><summary><span role="img" aria-label="'+(c.ok?'Passed':'Failed')+'" class="mark '+(c.ok?'good':'bad')+'">'+(c.ok?'✓':'×')+'</span>'+c.name+'</summary><p class="note">'+c.detail+'</p></details>').join('');
  $('buttons').hidden=!pending;
  put('decision',fail?'Blocked runs cannot be approved.':metric==='review'?'Clarify the question before review.':status?status+' in this demo. Reset to start over.':'Ready for a human decision. Approval applies to all three metrics for this month.');
  put('last',status==='Approved'?'Approved '+names[r.month]+' report preserved · '+usd(data.runs[r.month].clean.summary.closing)+' billed.':'No approved report for '+names[r.month]+'. Changes stay in this session.');
@@ -666,7 +880,21 @@ function render(){
  put('sql',r.sql?data.queries[r.sql]:'No report query executed.');
  put('control',data.queries.check);
 }
-function ask(){metric=route($('ask').value);render()}
+function showReport(){
+ if(typeof window!=='undefined'&&window.innerWidth<=900){
+  $('content').focus({preventScroll:true});
+  window.scrollTo(0,0);
+ }
+}
+function ask(){
+ metric=route($('ask').value);
+ if(active().status==='blocked'){
+  put('questionNote','Answer withheld. View the corrected report to check this question.');
+  return;
+ }
+ render();
+ showReport();
+}
 $('question').onsubmit=e=>{e.preventDefault();ask()};
 for(const id of ['rev','mem','ch','unsupported'])$(id).onclick=()=>{$('ask').value=$(id).textContent;ask()};
 for(const id of ['approve','reject'])$(id).onclick=()=>{
@@ -676,7 +904,7 @@ for(const id of ['approve','reject'])$(id).onclick=()=>{
  }
 };
 $('month').onchange=$('scenario').onchange=render;
-$('reset').onclick=()=>{decisions={};$('month').value='2025-03';$('scenario').value='fanout';$('rev').onclick()};
+$('reset').onclick=()=>{decisions={};$('month').value='2025-03';$('scenario').value='fanout';$('ask').value=$('rev').textContent;metric='revenue';render()};
 const counts=k=>data.scores[k].correct+'/'+data.scores[k].total;
 put('coverage','Scripted checks across two periods · '+counts('answer')+' supported answers matched expected values, '+counts('clarify')+' unsupported requests routed to review, '+counts('block')+' faulty-run requests withheld. These are repeated checks on 28 written prompts. They do not measure open-ended language accuracy.');
 render();

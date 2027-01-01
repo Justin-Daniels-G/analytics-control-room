@@ -1,9 +1,43 @@
 """Build an offline demo or run a local review workflow with SQLite."""
 import argparse
+from collections import defaultdict
+from contextlib import closing
 import json
 
 from src.pipeline import ROOT, DATA, PERIODS, SCENARIOS, RULES, answer, read_csv, run
+from src.pipeline import ledger, load, query, snapshot
 from src.review import stage, decide, approved
+
+
+def account_details(runs):
+    """Export only the synthetic exceptions for the two query demonstrations."""
+    lines, tickets = load()
+    expected = ledger(lines, tickets)
+    charges = defaultdict(dict)
+    for month, account, kind, cents in lines:
+        charges[month, account][kind] = cents
+
+    details = {month: {} for month in runs}
+    with closing(snapshot(lines, tickets)) as db:
+        for month, group in runs.items():
+            for mode in ("fanout", "regression"):
+                report = group[mode]
+                audit = report["audit"]
+                rows = {}
+                difference = 0
+                for row in query(db, report["sql"], report["prior"], month):
+                    if row["month"] != month:
+                        continue
+                    key = month, row["account"]
+                    proposed = row["billed"], row["tickets"]
+                    if proposed == expected[key]:
+                        continue
+                    rows[row["account"]] = dict(lines=charges[key], source=expected[key], result=proposed)
+                    difference += proposed[0] - expected[key][0]
+                if len(rows) != audit["errors"] or difference != audit["proposed"] - audit["control"]:
+                    raise ValueError(f"{month} {mode} account details do not reconcile")
+                details[month][mode] = rows
+    return details
 
 
 def build():
@@ -28,7 +62,10 @@ def build():
     (ROOT / "reports").mkdir(exist_ok=True)
     (ROOT / "reports/audit.json").write_text(encoded+"\n", encoding="utf-8")
     template = (ROOT / "web/template.html").read_text(encoding="utf-8")
-    (ROOT / "index.html").write_text(template.replace("__LAB__", encoded.replace("<", r"\u003c")),encoding="utf-8")
+    details = json.dumps(account_details(runs), separators=(",", ":"))
+    html = template.replace("__LAB__", encoded.replace("<", r"\u003c"))
+    html = html.replace("__DETAILS__", details.replace("<", r"\u003c"))
+    (ROOT / "index.html").write_text(html, encoding="utf-8")
     return scores
 
 

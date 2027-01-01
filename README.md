@@ -8,12 +8,12 @@
 
 Compare the [faulty join](sql/fanout.sql) with the [corrected query](sql/report.sql). Both return one row per account and month. Only the second preserves the original totals.
 
-The browser demo replays ten saved runs. The Python version executes the actual SQL and stores review decisions in a local SQLite database.
+The browser demo replays ten saved runs. Its account ledger uses the synthetic billing lines and SQL results. The build checks that the number of mismatches and the sum of their dollar differences match the audit for each affected run. The Python version executes the actual SQL and stores review decisions in a local SQLite database.
 
 ## Trace the billing error
 
 1. Start on March’s **Faulty ticket join**. The candidate shows $14,548. A separate sum of billing lines gives $11,380. The difference is $3,168. These are fictional billings.
-2. Trace account M0045. Its $18 plan and $6 extra join with three tickets. Six rows enter the aggregate. The query turns $24 into $72 and counts six tickets instead of three. Even the faulty output has one row per account after grouping, so checking output uniqueness alone would miss this.
+2. Use the account ledger to compare the 89 March mismatches. The join inflated 61 bills. In 28 other accounts only the ticket count changed. Start with M0045. Its $18 plan and $6 extra join with three tickets. Six rows enter the aggregate. The query turns $24 into $72 and counts six tickets instead of three. Even the faulty output has one row per account after grouping, so checking output uniqueness alone would miss this. Choose M0037 to see a $63 bill that still balances while the ticket count doubles.
 3. Select **View corrected report**. Open the SQL panel. Each source now has one row per account and month before the join. February billings of $10,343 increased by $1,037. New members added $1,418 and departures removed $731. Higher and lower bills for continuing members contributed another $350 net.
 4. Ask **Did tickets cause churn?** The system routes the question to review. A billing reconciliation can describe which balances moved. Establishing why someone left requires other evidence.
 5. Choose **Churn rate** and approve the clean report. Switch to **Credit sign error**. The new run fails while the approved March figure stays available. Browser decisions reset on reload. Use the CLI for persistent history.

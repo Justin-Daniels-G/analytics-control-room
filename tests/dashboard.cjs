@@ -10,6 +10,15 @@ const cases=fs.readFileSync('data/cases.csv','utf8').trim().split(/\r?\n/).slice
 eval(html.split('<script>')[1].split('</script>')[0]+`
 assert.equal($('badge').textContent,'Blocked');
 assert($('content').innerHTML.includes('$3,168'));
+assert.equal($('account').value,'M0045');
+assert($('trace').innerHTML.includes('$72'));
+$('prev').onclick();
+assert.equal($('account').value,'M0039');
+$('next').onclick();
+assert.equal($('account').value,'M0045');
+$('account').value='M0037';
+$('account').onchange();
+assert($('trace').innerHTML.includes('The bill is correct'));
 $('fix').onclick();
 assert.equal($('badge').textContent,'Draft');
 assert($('content').innerHTML.includes('+$1,037'));
@@ -27,6 +36,23 @@ for(const m of Object.keys(data.runs)){
  $('month').value=m;
  for(const mode of Object.keys(data.runs[m])){
   $('scenario').value=mode;
+  render();
+  const records=traces[m][mode];
+  if(records){
+   const audit=active().audit;
+   assert.equal(Object.keys(records).length,audit.errors);
+   let difference=0;
+   for(const [id,row] of Object.entries(records)){
+    $('account').value=id;
+    $('account').onchange();
+    const html=$('trace').innerHTML;
+    assert(html.includes('>'+usd(row.result[0])+'</td>'));
+    assert(html.includes('>'+usd(row.source[0])+'</td>'));
+    assert(!/NaN|undefined/.test(html));
+    difference+=row.result[0]-row.source[0];
+   }
+   assert.equal(difference,audit.proposed-audit.control);
+  }
   for(const [q,k] of cases){
    $('ask').value=q;ask();
    assert.equal(metric,k);
